@@ -1,16 +1,10 @@
 openapi: 3.1.0
-servers:
-- url: https://balanceplatform-api-test.adyen.com/fx/api/v1
-  description: Test Environment
-- url: https://balanceplatform-api-live.adyen.com/fx/api/v1
-  description: Live Environment
 info:
   title: Foreign Exchange API
   description: "The Foreign Exchange API allows you to manage and convert the currencies\
     \ that are enabled for your integration.\n## Authentication\nWe recommend that\
     \ you use an API key to connect to the Foreign Exchange API. You can generate\
-    \ an API key in your Customer Area. If you have an Adyen Issuing integration,\
-    \ generate an API key in your Balance Platform Customer Area.\n### Credential\
+    \ an API key in your [Customer Area](https://ca-test.adyen.com/ca/).\n### Credential\
     \ format\n* For the `rates/calculate` endpoint: Generate an API key for the credential\
     \ with the format **ws@BalancePlatform.[YourBalancePlatform]**.\n\n### Header\
     \ format\nTo connect to the Foreign Exchange API, add an `X-API-Key` header with\
@@ -18,18 +12,20 @@ info:
     \ \\\n-H 'X-API-Key: ADYEN_API_KEY' \\\n...\n```\n\n## Versioning\n\nThe Foreign\
     \ Exchange API supports [versioning](https://docs.adyen.com/development-resources/versioning)\
     \ using a version suffix in the endpoint URL. This suffix has the following format:\
-    \ \"vXX\", where XX is the version number.\n\nFor example:\n\nhttps://balanceplatform-api-test.adyen.com/fx/v1/rates/calculate\n\
+    \ \"vXX\", where XX is the version number.\n\nFor example:\n\nhttps://balanceplatform-api-test.adyen.com/fx/api/v1/rates/calculate\n\
     \n## Going live\nWhen going live, generate an API key in your [live Customer Area](https://ca-live.adyen.com/ca/).\
-    \ If you have an Adyen Issuing integration, [generate an API key](https://docs.adyen.com/issuing/manage-access/api-credentials-web-service/#generate-api-key)\
-    \ in your [live Balance Platform Customer Area](https://balanceplatform-live.adyen.com/balanceplatform/).\
-    \ You can then use the API key to send requests to `https://balanceplatform-api-test.adyen.com/fx/v1`.\n\
+    \ You can then use the API key to send requests to `https://balanceplatform-api-live.adyen.com/fx/api/v1`.\n\
     \n"
   termsOfService: https://www.adyen.com/legal/terms-and-conditions
   contact:
     name: Adyen Developer Experience team
     url: https://github.com/Adyen/adyen-openapi
   version: '1'
-  x-timestamp: '2025-02-11T15:32:15Z'
+servers:
+- url: https://balanceplatform-api-test.adyen.com/fx/api/v1
+  description: Test Environment
+- url: https://balanceplatform-api-live.adyen.com/fx/api/v1
+  description: Live Environment
 tags:
 - name: Rates
 paths:
@@ -151,84 +147,77 @@ paths:
                     invalidFields:
                     - name: exchangeCalculations[0].sourceAmount.currency
                       message: The currency is invalid.
+                      value: EURO
                     - name: exchangeCalculations[0].sourceAmount.value
                       message: The value can't be negative.
+                      value: '-100'
       x-methodName: calculate
       x-sortIndex: 1
 components:
   schemas:
     Amount:
-      required:
-      - currency
-      - value
       type: object
       properties:
         currency:
           type: string
-          description: The three-character [ISO currency code](https://docs.adyen.com/development-resources/currency-codes#currency-codes).
+          description: The three-character [ISO currency code](https://docs.adyen.com/development-resources/currency-codes#currency-codes)
+            of the amount.
         value:
           type: integer
-          description: The amount of the transaction, in [minor units](https://docs.adyen.com/development-resources/currency-codes#minor-units).
           format: int64
-    CalculateRateRequest:
+          description: The numeric value of the amount, in [minor units](https://docs.adyen.com/development-resources/currency-codes#minor-units).
       required:
-      - exchangeCalculations
+      - currency
+      - value
+    CalculateRateRequest:
       type: object
+      description: The request to calculate an amount in a different currency.
       properties:
         exchangeCalculations:
-          maxItems: 1000
-          minItems: 1
           type: array
           description: An array of objects, where each object defines a currency and
             value for which you want to perform an exchange calculation.
           items:
             $ref: '#/components/schemas/CalculateRateRequestItem'
-      description: The request to calculate an amount in a different currency.
-    CalculateRateRequestItem:
+          maxItems: 1000
+          minItems: 1
       required:
-      - exchangeSide
-      - sourceAmount
-      - targetCurrency
-      - type
+      - exchangeCalculations
+    CalculateRateRequestItem:
       type: object
+      description: The request parameters required to calculate an amount in a different
+        currency.
       properties:
         exchangeSide:
+          $ref: '#/components/schemas/ExchangeSide'
           description: 'The operation performed on the source amount. Possible values:
 
             * **buy**
 
             * **sell**'
-          $ref: '#/components/schemas/ExchangeSide'
         sourceAmount:
+          $ref: '#/components/schemas/Amount'
           description: An object specifying the currency and value for which you want
             to perform an exchange calculation.
-          $ref: '#/components/schemas/Amount'
         targetCurrency:
           type: string
           description: The currency to which you want to convert the source amount.
         type:
+          $ref: '#/components/schemas/RateType'
           description: 'The type of transaction. Possible values:
 
             * **splitPayment**: for payments
 
             * **splitRefund**: for refunds'
-          $ref: '#/components/schemas/RateType'
-      description: The request parameters required to calculate an amount in a different
-        currency.
-    ExchangeSide:
-      type: string
-      enum:
-      - buy
-      - sell
-    RateType:
-      type: string
-      enum:
-      - splitPayment
-      - balanceConversion
-      - transfer
-      - splitRefund
+      required:
+      - exchangeSide
+      - sourceAmount
+      - targetCurrency
+      - type
     CalculateRateResponse:
       type: object
+      description: The response returned when you calculate an amount in a different
+        currency.
       properties:
         exchangeCalculations:
           type: array
@@ -237,10 +226,10 @@ components:
             calculated amounts in your payment requests.
           items:
             $ref: '#/components/schemas/CalculateRateResponseItem'
-      description: The response returned when you calculate an amount in a different
-        currency.
     CalculateRateResponseItem:
       type: object
+      description: The response parameters returned when you calculate an amount in
+        a different currency.
       properties:
         appliedExchangeRate:
           type: number
@@ -254,12 +243,12 @@ components:
 
             * **sell**'
         sourceAmount:
-          description: The currency of the amount you converted (the source amount).
           $ref: '#/components/schemas/Amount'
+          description: The currency of the amount you converted (the source amount).
         targetAmount:
+          $ref: '#/components/schemas/Amount'
           description: An object specifying the currency and value to which you want
             to convert the source amount (the target amount).
-          $ref: '#/components/schemas/Amount'
         type:
           type: string
           description: 'The type of transaction. Possible values:
@@ -267,10 +256,11 @@ components:
             * **splitPayment**: for payments
 
             * **splitRefund**: for refunds'
-      description: The response parameters returned when you calculate an amount in
-        a different currency.
     DefaultErrorResponseEntity:
       type: object
+      description: Standardized error response following RFC-7807 format
+      externalDocs:
+        url: https://www.rfc-editor.org/rfc/rfc7807
       properties:
         detail:
           type: string
@@ -293,8 +283,8 @@ components:
           description: The unique reference for the request.
         status:
           type: integer
-          description: The HTTP status code.
           format: int32
+          description: The HTTP status code.
         title:
           type: string
           description: A short, human-readable summary of the problem type.
@@ -302,25 +292,35 @@ components:
           type: string
           description: A URI that identifies the validation error type. It points
             to human-readable documentation for the problem type.
-      description: Standardized error response following RFC-7807 format
-      externalDocs:
-        url: https://www.rfc-editor.org/rfc/rfc7807
+    ExchangeSide:
+      type: string
+      enum:
+      - buy
+      - sell
     InvalidField:
-      required:
-      - message
-      - name
-      - value
       type: object
       properties:
+        message:
+          type: string
+          description: Description of the validation error.
         name:
           type: string
           description: The field that has an invalid value.
         value:
           type: string
           description: The invalid value.
-        message:
-          type: string
-          description: Description of the validation error.
+      required:
+      - message
+      - name
+      - value
+    RateType:
+      type: string
+      enum:
+      - splitPayment
+      - balanceConversion
+      - transfer
+      - splitRefund
+      - mcpDirect
   securitySchemes:
     ApiKeyAuth:
       type: apiKey
