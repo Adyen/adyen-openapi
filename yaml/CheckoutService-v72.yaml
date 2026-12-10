@@ -2111,8 +2111,35 @@ paths:
         in the path.
 
 
-        You can update the session''s `amount` and `payable` fields. The session can
-        only be updated if it is not yet payable.'
+        You can update the following fields of the session:
+
+
+        * `amount`
+
+        * `lineItems`
+
+        * `splits`
+
+        * `returnUrl`
+
+        * `payable`
+
+
+        Fields that you do not include keep their current value. `lineItems` and `splits`
+        replace the whole array. Send an empty array to remove them.
+
+
+        The session can only be updated when you have set it to not payable.
+
+
+        After you set `payable` to **true** or after the shopper submits the payment,
+        you can no longer make updates to the session.
+
+
+        The response contains new `sessionData`. Use it for any further update and
+        pass it to Drop-in or the Component; the previous `sessionData` can no longer
+        be used to update the session. If an update is rejected, the session is unchanged
+        and your current `sessionData` remains valid.'
       operationId: patch-sessions-sessionId
       parameters:
       - name: sessionId
@@ -2336,7 +2363,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/CheckoutErrorResponseEntity'
         '500':
-          description: Internal Server Error - the server could not process the request.
+          description: An internal error happened. No tax token is issued.
           content:
             application/json:
               schema:
@@ -4402,6 +4429,8 @@ components:
 
             * Encoding: ASCII
 
+            * Format: Alphanumeric (A-Z, a-z, 0-9)
+
             * minLength: 1 character
 
             * maxLength: 6 characters
@@ -4412,6 +4441,8 @@ components:
           description: 'The two-letter agency plan identifier.
 
             * Encoding: ASCII
+
+            * Format: Alphanumeric (A-Z, a-z, 0-9)
 
             * minLength: 2 characters
 
@@ -4461,6 +4492,8 @@ components:
 
             * Encoding: ASCII
 
+            * Format: Alphanumeric (A-Z, a-z, 0-9)
+
             * minLength: 4 characters
 
             * maxLength: 4 characters
@@ -4476,6 +4509,8 @@ components:
 
             * If you send more than 20 characters, the customer reference number is
             truncated
+
+            * Allowed characters: letters, digits, spaces, and `_ - . , '' & = :`
 
             * Must not start with a space or be all spaces.
 
@@ -4493,6 +4528,8 @@ components:
 
             * maxLength: 2 characters
 
+            * Format: Alphanumeric (A-Z, a-z, 0-9)
+
             * Must not start with a space or be all spaces.
 
             * **additionalData key:** `airline.airline_designator_code`'
@@ -4502,6 +4539,8 @@ components:
             of the code can appear on credit card statements.
 
             * Encoding: ASCII
+
+            * Format: Numeric (0-9)
 
             * Example: Passenger ticket = 01
 
@@ -4532,23 +4571,13 @@ components:
             $ref: '#/components/schemas/Leg'
         passengerName:
           type: string
-          description: 'The passenger''s name, initials, and title.
-
-            * Format: last name + first name or initials + title
-
-            * Example: *FLYER / MARY MS*
-
-            * minLength: 1 character
-
-            * maxLength: 20 characters
-
-            * If you send more than 20 characters, the name is truncated
-
-            * Must not start with a space or be all spaces.
-
-            * Must not be all zeros.
-
-            * **additionalData key:** `airline.passenger_name`'
+          description: "The passenger's name, initials, and title.\n* Format: last\
+            \ name + first name or initials + title\n* Example: *FLYER / MARY MS*\n\
+            * minLength: 1 character\n* maxLength: 49 characters\n* The name is truncated\
+            \ to 20 characters for Visa clearing.\n* Allowed characters: letters,\
+            \ digits, spaces, and `' \u2019 . _ * / \\ , : & -`\n* Must not start\
+            \ with a space or be all spaces.\n* Must not be all zeros.\n* **additionalData\
+            \ key:** `airline.passenger_name`"
         passengers:
           type: array
           items:
@@ -4752,6 +4781,14 @@ components:
             when you created the token.
           maxLength: 64
           x-addedInVersion: '49'
+        subtype:
+          type: string
+          description: The type of flow to initiate. Set to **express** for the Apple
+            Pay express checkout flow.
+          enum:
+          - express
+          - sdk
+          x-addedInVersion: '70'
         type:
           type: string
           default: applepay
@@ -4801,6 +4838,14 @@ components:
             when you created the token.
           maxLength: 64
           x-addedInVersion: '49'
+        subtype:
+          type: string
+          description: The type of flow to initiate. Set to **express** for the Apple
+            Pay express checkout flow.
+          enum:
+          - express
+          - sdk
+          x-addedInVersion: '70'
         type:
           type: string
           default: applepay
@@ -4837,6 +4882,15 @@ components:
 
             Use the value of the `configuration.merchantId` field from the [`/paymentMethods`](https://docs.adyen.com/api-explorer/#/CheckoutService/latest/post/paymentMethods)
             response.'
+        validationURL:
+          type: string
+          description: 'The `validationURL` from the Apple Pay [`onvalidatemerchant`](https://developer.apple.com/documentation/applepayontheweb/applepaysession/onvalidatemerchant)
+            event. Adyen uses it to select the Apple Pay gateway for the merchant
+            session, for example the China gateway for China UnionPay (CUP) Apple
+            Pay.
+
+
+            If omitted, the global Apple Pay gateway is used.'
       required:
       - displayName
       - domainName
@@ -5665,6 +5719,8 @@ components:
 
             * Must not contain any special characters such as + or -
 
+            * Must not end with a space.
+
             * Must not start with a space or be all spaces.
 
             * Must not be all zeros.
@@ -5691,6 +5747,8 @@ components:
 
             * Format: ASCII
 
+            * minLength: 1 character
+
             * maxLength: 9 characters
 
             * Must not start with a space or be all spaces.
@@ -5703,6 +5761,8 @@ components:
           description: 'The classification of the rental car.
 
             * Format: Alphanumeric
+
+            * minLength: 4 characters
 
             * maxLength: 4 characters
 
@@ -5718,6 +5778,8 @@ components:
 
             * Format: Numeric
 
+            * Min value: 1
+
             * Max value: 9999
 
             * **additionalData key:** `carRental.daysRented`'
@@ -5732,6 +5794,8 @@ components:
 
             * Max value: 10000000000
 
+            * Min value: 1
+
             * Frequency of the rental rate is specified in the rateType field.
 
             * **additionalData key:** `carRental.rate`'
@@ -5742,6 +5806,10 @@ components:
           description: 'The name of the person renting the car.
 
             * Format: ASCII
+
+            * minLength: 1 character
+
+            * maxLength: 40 characters
 
             * Must not start with a space or be all spaces.
 
@@ -8211,6 +8279,8 @@ components:
 
             * Max length: 3 characters
 
+            * Must contain only uppercase letters (A-Z).
+
             * **additionalData key:** `enhancedSchemeData.destinationCountryCode`'
         postalCode:
           type: string
@@ -8227,6 +8297,10 @@ components:
 
             * For Canada, it must be in 6 digits format. For example, M4B 1G5.
 
+            * Must not be all spaces.
+
+            * Must not be all zeros.
+
             * **additionalData key:** `enhancedSchemeData.destinationPostalCode`'
         stateOrProvince:
           type: string
@@ -8237,6 +8311,10 @@ components:
             * Max length: 3 characters
 
             * Must not start with a space.
+
+            * Min length: 2 characters
+
+            * Must contain only uppercase letters (A-Z).
 
             * **additionalData key:** `enhancedSchemeData.destinationStateProvinceCode`'
     DetailsRequestAuthenticationData:
@@ -9237,6 +9315,8 @@ components:
 
             * Max value: 10000000000
 
+            * Must not be negative.
+
             * **additionalData key:** `lodging.folioCashAdvances`'
         number:
           type: string
@@ -9244,6 +9324,8 @@ components:
             number.
 
             * Format: Alphanumeric
+
+            * Max length: 25 characters
 
             * Must not start with a space
 
@@ -9496,6 +9578,14 @@ components:
             when you created the token.
           maxLength: 64
           x-addedInVersion: '49'
+        subtype:
+          type: string
+          description: The type of flow to initiate. Set to **express** for the Google
+            Pay express checkout flow.
+          enum:
+          - express
+          - sdk
+          x-addedInVersion: '70'
         threeDS2SdkVersion:
           type: string
           description: Required for mobile integrations. Version of the 3D Secure
@@ -9553,6 +9643,14 @@ components:
             when you created the token.
           maxLength: 64
           x-addedInVersion: '49'
+        subtype:
+          type: string
+          description: The type of flow to initiate. Set to **express** for the Google
+            Pay express checkout flow.
+          enum:
+          - express
+          - sdk
+          x-addedInVersion: '70'
         threeDS2SdkVersion:
           type: string
           description: Required for mobile integrations. Version of the 3D Secure
@@ -9611,7 +9709,15 @@ components:
 
             * Encoding: Numeric
 
-            * Max value: 10000000000'
+            * Max value: 10000000000
+
+            * Min value: 1
+
+            * Must not be less than the sum of the positive values of prescriptionValue,
+            visionPrescriptionValue, dentalValue, and otherMedicalValue. Zero and
+            negative sub-amounts do not contribute to this sum.
+
+            * Must not exceed the payment amount.'
         visionPrescriptionValue:
           type: integer
           format: int64
@@ -9899,7 +10005,8 @@ components:
           description: "The product code. Must be a unique product code associated\
             \ with the item or service. This can be your unique code for the item,\
             \ or the manufacturer's product code. \n* Encoding: ASCII.\n* Max length:\
-            \ 12 characters\n* **additionalData key:** `enhancedSchemeData.itemDetailLine[N].productCode`"
+            \ 12 characters\n* Must not start with a space or be all spaces.\n* Must\
+            \ not be all zeros.\n* **additionalData key:** `enhancedSchemeData.itemDetailLine[N].productCode`"
         quantity:
           type: integer
           format: int64
@@ -9933,6 +10040,10 @@ components:
             * Encoding: ASCII
 
             * Max length: 3 characters
+
+            * Must not start with a space or be all spaces.
+
+            * Must not be all zeros.
 
             * **additionalData key:** `enhancedSchemeData.itemDetailLine[N].unitOfMeasure`'
         unitPrice:
@@ -10075,6 +10186,8 @@ components:
 
             * Example: KLM = KL
 
+            * Format: Alphanumeric (A-Z, a-z, 0-9)
+
             * minLength: 2 characters
 
             * maxLength: 2 characters
@@ -10088,9 +10201,10 @@ components:
           type: string
           description: "A one-letter travel class identifier.\n The following are\
             \ common:\n * F: first class\n* J: business class\n* Y: economy class\n\
-            * W: premium economy\n\n* Encoding: ASCII\n* minLength: 1 character\n\
-            * maxLength: 1 character\n* Must not start with a space or be all spaces.\n\
-            * Must not be all zeros.\n* **additionalData key:** `airline.leg[N].class_of_travel`"
+            * W: premium economy\n\n* Encoding: ASCII\n* Must contain only letters\
+            \ (A-Z, a-z).\n* minLength: 1 character\n* maxLength: 1 character\n* Must\
+            \ not start with a space or be all spaces.\n* Must not be all zeros.\n\
+            * **additionalData key:** `airline.leg[N].class_of_travel`"
         dateOfTravel:
           type: string
           format: date-time
@@ -10114,6 +10228,8 @@ components:
             * Encoding: ASCII
 
             * Example: Amsterdam = AMS
+
+            * Must contain only letters (A-Z, a-z).
 
             * minLength: 3 characters
 
@@ -10150,6 +10266,8 @@ components:
 
             * Encoding: ASCII
 
+            * Must contain only letters (A-Z, a-z).
+
             * minLength: 3 characters
 
             * maxLength: 3 characters
@@ -10176,6 +10294,8 @@ components:
         flightNumber:
           type: string
           description: 'The flight identifier.
+
+            * Format: Alphanumeric (A-Z, a-z, 0-9)
 
             * minLength: 1 character
 
@@ -10272,6 +10392,10 @@ components:
             or 10001-0000.
 
             * For Canada, it must be in 6 digits format. For example, M4B 1G5.
+
+            * Must not start with a space or be all spaces.
+
+            * Must not be all zeros.
 
             * **additionalData key:** `enhancedSchemeData.shipFromPostalCode`'
         totalTaxAmount:
@@ -10445,9 +10569,11 @@ components:
 
             * Format: Alphanumeric
 
+            * Max length: 17 characters
+
             * For US and CA numbers must be 10 characters in length
 
-            * Must not start with a space
+            * Must not start or end with a space, or be all spaces
 
             * Must not contain any special characters such as + or -
 
@@ -10475,6 +10601,8 @@ components:
 
             * Max value: 10000000000
 
+            * Must not be negative.
+
             * **additionalData key:** `lodging.foodBeverageCharges`'
         lodgingChargeType:
           type: string
@@ -10501,6 +10629,8 @@ components:
 
             * Max value: 10000000000
 
+            * Must not be negative.
+
             * **additionalData key:** `lodging.prepaidExpenses`'
         propertyPhoneNumber:
           type: string
@@ -10510,9 +10640,11 @@ components:
 
             * Min length: 10 characters
 
+            * Max length: 17 characters
+
             * For US and CA numbers must be 10 characters in length
 
-            * Must not start with a space
+            * Must not start or end with a space, or be all spaces
 
             * Must not contain any special characters such as + or -
 
@@ -10525,6 +10657,10 @@ components:
 
             * Format: ASCII
 
+            * Min length: 1 character
+
+            * Max length: 40 characters
+
             * Must not start with a space or be all spaces.
 
             * Must not be all zeros.
@@ -10532,7 +10668,9 @@ components:
             * **additionalData key:** `lodging.renterName`'
         rooms:
           type: array
-          description: The list of rooms booked.
+          description: 'The list of rooms booked.
+
+            * Maximum number of rooms: 100'
           items:
             $ref: '#/components/schemas/Room'
         totalRoomTax:
@@ -10546,6 +10684,8 @@ components:
 
             * Max value: 10000000000
 
+            * Must not be negative.
+
             * **additionalData key:** `lodging.totalRoomTax`'
         totalTax:
           type: integer
@@ -10557,6 +10697,8 @@ components:
             * Encoding: Numeric
 
             * Max value: 10000000000
+
+            * Must not be negative.
 
             * **additionalData key:** `lodging.totalTax`'
     Mandate:
@@ -10956,24 +11098,18 @@ components:
             * **additionalData key:** `airline.passenger[N].date_of_birth`'
         firstName:
           type: string
-          description: 'The passenger''s first name.
-
-            > This field is required if the airline data includes passenger details
-            or leg details.
-
-            * Encoding: ASCII
-
-            * **additionalData key:** `airline.passenger[N].first_name`'
+          description: "The passenger's first name.\n> This field is required if the\
+            \ airline data includes passenger details or leg details.\n* Encoding:\
+            \ UTF-8\n* minLength: 1 character\n* maxLength: 49 characters\n* Allowed\
+            \ characters: letters, digits, spaces, and `' \u2019 . _ * / \\ , : &\
+            \ -`\n* **additionalData key:** `airline.passenger[N].first_name`"
         lastName:
           type: string
-          description: 'The passenger''s last name.
-
-            > This field is required if the airline data includes passenger details
-            or leg details.
-
-            * Encoding: ASCII
-
-            * **additionalData key:** `airline.passenger[N].last_name`'
+          description: "The passenger's last name.\n> This field is required if the\
+            \ airline data includes passenger details or leg details.\n* Encoding:\
+            \ UTF-8\n* minLength: 1 character\n* maxLength: 49 characters\n* Allowed\
+            \ characters: letters, digits, spaces, and `' \u2019 . _ * / \\ , : &\
+            \ -`\n* **additionalData key:** `airline.passenger[N].last_name`"
         phoneNumber:
           type: string
           description: 'The passenger''s phone number, including country code. This
@@ -10991,6 +11127,8 @@ components:
           description: 'The IATA passenger type code (PTC).
 
             * Encoding: ASCII
+
+            * Format: Alphanumeric (A-Z, a-z, 0-9)
 
             * minLength: 3 characters
 
@@ -11298,6 +11436,14 @@ components:
             when you created the token.
           maxLength: 64
           x-addedInVersion: '49'
+        subtype:
+          type: string
+          description: The type of flow to initiate. Set to **express** for the Google
+            Pay express checkout flow.
+          enum:
+          - express
+          - sdk
+          x-addedInVersion: '70'
         threeDS2SdkVersion:
           type: string
           description: Required for mobile integrations. Version of the 3D Secure
@@ -11352,6 +11498,14 @@ components:
             when you created the token.
           maxLength: 64
           x-addedInVersion: '49'
+        subtype:
+          type: string
+          description: The type of flow to initiate. Set to **express** for the Google
+            Pay express checkout flow.
+          enum:
+          - express
+          - sdk
+          x-addedInVersion: '70'
         threeDS2SdkVersion:
           type: string
           description: Required for mobile integrations. Version of the 3D Secure
@@ -12859,10 +13013,25 @@ components:
         holderName:
           type: string
           description: The name of the card holder.
+        networkTxReference:
+          type: string
+          description: The network transaction reference associated with the stored
+            payment method.
+          x-addedInVersion: '72'
         number:
           type: string
           description: The card number. Only collect raw card data if you are [fully
             PCI compliant](https://docs.adyen.com/development-resources/pci-dss-compliance-guide).
+        transactionLinkId:
+          type: string
+          description: "The Mastercard transaction link ID from the original transaction.\
+            \ Send the value exactly as you received it. Must be 22 printable ASCII\
+            \ characters.\n\nThis parameter is ignored if:\n\n * The payment method\
+            \ is not Mastercard.\n\n * The value has an invalid format.\n\n * `networkTxReference`\
+            \ is missing or invalid."
+          maxLength: 22
+          minLength: 22
+          x-addedInVersion: '72'
         type:
           type: string
           description: Set to **scheme**.
@@ -14570,6 +14739,8 @@ components:
 
             * Format: ASCII
 
+            * maxLength: 18 characters
+
             * Must not start with a space or be all spaces.
 
             * Must not be all zeros.
@@ -14580,7 +14751,11 @@ components:
           description: 'The country where the car is rented, in [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2)
             format.
 
+            * minLength: 2 characters
+
             * maxLength: 2 characters
+
+            * Must contain only letters (A-Z, a-z).
 
             * **additionalData key:** `carRental.locationCountry`'
         date:
@@ -14600,6 +14775,8 @@ components:
           description: 'The state or province where the car is rented.
 
             * maxLength: 3 characters
+
+            * Must contain only letters (A-Z, a-z).
 
             * Must not start with a space or be all spaces.
 
@@ -14962,6 +15139,8 @@ components:
 
             * Max value: 10000000000
 
+            * Must not be negative.
+
             * **additionalData key:** `carRental.fuelCharges`'
         insurance:
           type: integer
@@ -14975,6 +15154,8 @@ components:
 
             * Max value: 10000000000
 
+            * Must not be negative.
+
             * **additionalData key:** `carRental.insuranceCharges`'
         oneWayDropOff:
           type: integer
@@ -14987,6 +15168,8 @@ components:
             * Encoding: Numeric
 
             * Max value: 10000000000
+
+            * Must not be negative.
 
             * **additionalData key:** `carRental.oneWayDropOffCharges`'
     ResponseAdditionalData3DSecure:
@@ -15819,7 +16002,11 @@ components:
           description: 'The country where the car must be returned, in [ISO 3166-1
             alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) format.
 
+            * minLength: 2 characters
+
             * maxLength: 2 characters
+
+            * Must contain only letters (A-Z, a-z).
 
             * **additionalData key:** `carRental.returnCountry`'
         date:
@@ -15854,6 +16041,8 @@ components:
             * Format: ASCII
 
             * maxLength: 3 characters
+
+            * Must contain only letters (A-Z, a-z).
 
             * Must not start with a space or be all spaces.
 
@@ -15976,6 +16165,8 @@ components:
             * Encoding: Numeric
 
             * Max value: 10000000000
+
+            * Min value: 1
 
             * **additionalData key:** `lodging.room[N].rate`'
     SDKEphemPubKey:
@@ -16509,6 +16700,11 @@ components:
             method.
           items:
             type: string
+        transactionLinkId:
+          type: string
+          description: The Mastercard transaction link ID associated with the stored
+            payment method. Treat this value as an opaque identifier.
+          x-addedInVersion: '72'
         type:
           type: string
           description: The type of payment method.
@@ -16745,6 +16941,17 @@ components:
           items:
             type: string
           x-addedInVersion: '70'
+        transactionLinkId:
+          type: string
+          description: 'The Mastercard transaction link ID associated with the stored
+            card details, from the original transaction.
+
+
+            Send the value exactly as you received it.
+
+
+            You must also include a valid value in `networkTxReference`.'
+          x-addedInVersion: '72'
         type:
           type: string
           description: The type of payment method.
@@ -16909,6 +17116,8 @@ components:
 
             * Format: ASCII
 
+            * Max length: 40 characters
+
             * Must not start with a space or be all spaces.
 
             * Must not be all zeros.
@@ -16931,7 +17140,9 @@ components:
 
             * Encoding: Numeric
 
-            * Max value: 10000000000
+            * Min value: 1
+
+            * Max value: 9999999
 
             * **additionalData key:** `enhancedSchemeData.regularHoursRate`'
         hoursWorked:
@@ -16941,12 +17152,18 @@ components:
 
             * Format: Numeric
 
+            * Min value: 1
+
+            * Max value: 99999
+
             * **additionalData key:** `enhancedSchemeData.regularHoursWorked`'
         jobDescription:
           type: string
           description: 'The job description of the person working in a temporary capacity.
 
             * Format: ASCII
+
+            * Max length: 40 characters
 
             * Must not start with a space or be all spaces.
 
@@ -16958,6 +17175,8 @@ components:
           description: 'The name of the person requesting the temporary services.
 
             * Format: ASCII
+
+            * Max length: 40 characters
 
             * Must not start with a space or be all spaces.
 
@@ -17953,6 +18172,8 @@ components:
           type: string
           description: 'The ticket''s unique identifier.
 
+            * Format: Alphanumeric (A-Z, a-z, 0-9)
+
             * minLength: 1 character
 
             * maxLength: 15 characters
@@ -18131,6 +18352,8 @@ components:
 
             * Encoding: ASCII
 
+            * Format: Alphanumeric (A-Z, a-z, 0-9)
+
             * minLength: 1 character
 
             * maxLength: 8 characters
@@ -18142,20 +18365,11 @@ components:
             * **additionalData key:** `airline.travel_agency_code`'
         name:
           type: string
-          description: 'The name of the travel agency.
-
-
-            * Encoding: ASCII
-
-            * minLength: 1 character
-
-            * maxLength: 25 characters
-
-            * Must not start with a space or be all spaces.
-
-            * Must not be all zeros.
-
-            * **additionalData key:** `airline.travel_agency_name`'
+          description: "The name of the travel agency.\n\n* Encoding: UTF-8\n* minLength:\
+            \ 1 character\n* maxLength: 25 characters\n* Allowed characters: letters,\
+            \ digits, spaces, and `' \u2019 . _ * / \\ , : & -`\n* Must not start\
+            \ with a space or be all spaces.\n* Must not be all zeros.\n* **additionalData\
+            \ key:** `airline.travel_agency_name`"
     TwintDetails:
       type: object
       additionalProperties: false
@@ -18568,6 +18782,9 @@ components:
           type: string
           description: The encrypted and signed token representing the tax calculation.
             Submit this value as `taxCalculation.taxCalculationToken` in `/payments`.
+            The token expires 21600 seconds (six hours) after issuance by default.
+            `/payments` rejects expired tokens. Call `/calculateTax` again to obtain
+            a new token.
     CalculationType:
       type: string
       enum:
@@ -18595,7 +18812,23 @@ components:
       properties:
         amount:
           $ref: '#/components/schemas/SessionAmountUpdate'
-          description: The amount to update for the payment session.
+          description: The amount to update for the payment session. If you do not
+            include this field, the session keeps its current amount.
+        lineItems:
+          type: array
+          description: 'The price and product information about the purchased items.
+            Replaces all line items of the session.
+
+
+            * If you do not include this field, or send `null`, the session keeps
+            its current line items.
+
+            * If you send an empty array, the session''s line items are removed.
+
+            * Otherwise, the total of the line items must equal the session amount
+            after the update.'
+          items:
+            $ref: '#/components/schemas/SessionPatchLineItem'
         payable:
           type: boolean
           description: 'Indicates if the session is payable. If the payment amount
@@ -18609,14 +18842,56 @@ components:
             payment.
 
             '
+        returnUrl:
+          type: string
+          description: "The URL to return to in case of a redirection. Replaces the\
+            \ session's `returnUrl`. If you do not include this field, or send `null`,\
+            \ the session keeps its current `returnUrl`. It cannot be removed.\n\n\
+            The format depends on the channel. \n* For web, include the protocol `http://`\
+            \ or `https://`. You can also include your own additional query parameters,\
+            \ for example, shopper ID or order reference number.\nExample: `https://your-company.example.com/checkout?shopperOrder=12xy`\n\
+            * For iOS, use the custom URL for your app. To know more about setting\
+            \ custom URL schemes, refer to the [Apple Developer documentation](https://developer.apple.com/documentation/uikit/inter-process_communication/allowing_apps_and_websites_to_link_to_your_content/defining_a_custom_url_scheme_for_your_app).\n\
+            Example: `my-app://`\n* For Android, use a custom URL handled by an Activity\
+            \ on your app. You can configure it with an [intent filter](https://developer.android.com/guide/components/intents-filters).\n\
+            Example: `my-app://your.package.name`\n\nIf the URL to return to includes\
+            \ non-ASCII characters, like spaces or special letters, URL encode the\
+            \ value.\n> The URL must not include personally identifiable information\
+            \ (PII), for example name or email address."
         sessionData:
           type: string
-          description: The encoded payment session data from the `beforeSubmit` callback
-            from [Drop-in](https://docs.adyen.com/online-payments/build-your-integration/sessions-flow?platform=Web&integration=Drop-in#update-the-session-amount)
+          description: 'For a session that you have not updated: The encoded payment
+            session data from the `beforeSubmit` callback from [Drop-in](https://docs.adyen.com/online-payments/build-your-integration/sessions-flow?platform=Web&integration=Drop-in#update-the-session-amount)
             or [the Component](https://docs.adyen.com/online-payments/build-your-integration/sessions-flow?platform=Web&integration=Components#update-the-session-amount).
+
+
+            If you have already updated the session: The `sessionData` returned by
+            your previous update of this session.
+
+
+            Each successful update returns a new `sessionData` value. Use it for further
+            updates to the session, and pass it to Drop-in or the Component. Previous
+            `sessionData` can no longer be used to update the session.'
           minLength: 1
+        splits:
+          type: array
+          description: 'An array of objects specifying how to split a payment when
+            using [Adyen for Platforms](https://docs.adyen.com/platforms/process-payments#providing-split-information),
+            [Classic Platforms integration](https://docs.adyen.com/classic-platforms/processing-payments#providing-split-information),
+            or [Issuing](https://docs.adyen.com/issuing/manage-funds#split). Replaces
+            all splits of the session.
+
+
+            * If you do not include this field, or send `null`, the session keeps
+            its current splits.
+
+            * If you send an empty array, the session''s splits are removed.
+
+            * Otherwise, the splits are validated against the session amount after
+            the update.'
+          items:
+            $ref: '#/components/schemas/SessionPatchSplit'
       required:
-      - amount
       - sessionData
     CheckoutSessionPatchSessionResponse:
       type: object
@@ -18694,6 +18969,202 @@ components:
       required:
       - currency
       - value
+    SessionPatchLineItem:
+      type: object
+      properties:
+        amountExcludingTax:
+          type: integer
+          format: int64
+          description: The purchase amount of the line item, excluding the tax, in
+            [minor units](https://docs.adyen.com/development-resources/currency-codes/#minor-units).
+        amountIncludingTax:
+          type: integer
+          format: int64
+          description: The purchase amount of the line item, including the tax, in
+            [minor units](https://docs.adyen.com/development-resources/currency-codes/#minor-units).
+        brand:
+          type: string
+          description: The brand of the item.
+        color:
+          type: string
+          description: The color of the item.
+        description:
+          type: string
+          description: The description of the line item.
+        id:
+          type: string
+          description: Your identifier for the line item.
+        imageUrl:
+          type: string
+          description: The link to the picture of the purchased item.
+        itemCategory:
+          type: string
+          description: The item category, used by the payment methods PayPal and Ratepay.
+        manufacturer:
+          type: string
+          description: The manufacturer of the item.
+        marketplaceSellerId:
+          type: string
+          description: The marketplace seller id.
+        productUrl:
+          type: string
+          description: The link to the purchased item.
+        quantity:
+          type: integer
+          format: int64
+          description: The number of items.
+        receiverEmail:
+          type: string
+          description: The email associated with the given product in the basket (usually
+            in electronic gift cards).
+        returnShippingCompany:
+          type: string
+          description: The shipping company handling the return of the item.
+        returnTrackingNumber:
+          type: string
+          description: The tracking number for the return of the item.
+        returnTrackingUri:
+          type: string
+          description: The tracking URI for the return of the item.
+        riskCategory:
+          type: string
+          description: An optional, free-text category for the item to be used in
+            the risk evaluation. When provided, Protect uses this value to evaluate
+            custom risk rules.
+        shippingCompany:
+          type: string
+          description: The shipping company handling the delivery of the item.
+        shippingMethod:
+          type: string
+          description: The shipping method used to deliver the item.
+        size:
+          type: string
+          description: The size of the item.
+        sku:
+          type: string
+          description: The stock keeping unit.
+        taxAmount:
+          type: integer
+          format: int64
+          description: The tax amount, in [minor units](https://docs.adyen.com/development-resources/currency-codes/#minor-units).
+        taxPercentage:
+          type: integer
+          format: int64
+          description: "The tax percentage, represented as a [basis point](https://en.wikipedia.org/wiki/Basis_point)\
+            \ integer. For example:\n - **530** for 5.3% (five point three percent)\
+            \ \n - **2100** for 21% (twenty-one percent)"
+        trackingNumber:
+          type: string
+          description: The tracking number for the delivery of the item.
+        trackingUri:
+          type: string
+          description: The tracking URI for the delivery of the item.
+        upc:
+          type: string
+          description: The Universal Product Code.
+    SessionPatchSplit:
+      type: object
+      properties:
+        account:
+          type: string
+          description: 'The unique identifier of the account to which the split amount
+            is booked. Required if `type` is **MarketPlace** or **BalanceAccount**.
+
+
+            * [Classic Platforms integration](https://docs.adyen.com/classic-platforms):
+            The [`accountCode`](https://docs.adyen.com/api-explorer/Account/latest/post/updateAccount#request-accountCode)
+            of the account to which the split amount is booked.
+
+            * [Balance Platform](https://docs.adyen.com/adyen-for-platforms-model):
+            The [`balanceAccountId`](https://docs.adyen.com/api-explorer/balanceplatform/latest/get/balanceAccounts/_id_#path-id)
+            of the account to which the split amount is booked.'
+        amount:
+          $ref: '#/components/schemas/SessionPatchSplitAmount'
+          description: 'The amount of the split item.
+
+
+            * Required for all split types in the [Classic Platforms integration](https://docs.adyen.com/classic-platforms).
+
+            * Required if `type` is **BalanceAccount**, **Commission**, **Surcharge**,
+            **Default**, or **VAT** in your [Balance Platform](https://docs.adyen.com/adyen-for-platforms-model)
+            integration.'
+        description:
+          type: string
+          description: Your description for the split item.
+        reference:
+          type: string
+          description: 'Your unique reference for the part of the payment booked to
+            the specified `account`.
+
+
+            This is required if `type` is **MarketPlace** ([Classic Platforms integration](https://docs.adyen.com/classic-platforms))
+            or **BalanceAccount** ([Balance Platform](https://docs.adyen.com/adyen-for-platforms-model)).
+
+
+            For the other types, we also recommend providing a **unique** reference
+            so you can reconcile the split and the associated payment in the transaction
+            overview and in the reports.'
+        type:
+          type: string
+          description: "The part of the payment you want to book to the specified\
+            \ `account`.\n\nPossible values for the [Balance Platform](https://docs.adyen.com/adyen-for-platforms-model):\n\
+            * **BalanceAccount**: Books part of the payment (specified in `amount`)\
+            \ to the specified `account`.\n* Transaction fees types that you can book\
+            \ to the specified `account`:\n   * **AcquiringFees**: The aggregated\
+            \ amount of the interchange and scheme fees.\n   * **PaymentFee**: The\
+            \ aggregated amount of all transaction fees.\n   * **AdyenFees**: The\
+            \ aggregated amount of Adyen's commission and markup fees.\n   * **AdyenCommission**:\
+            \ The transaction fees due to Adyen under [blended rates](https://www.adyen.com/knowledge-hub/interchange-fees-explained).\n\
+            \   * **AdyenMarkup**: The transaction fees due to Adyen under [Interchange\
+            \ ++ pricing](https://www.adyen.com/knowledge-hub/interchange-fees-explained).\n\
+            \   * **Interchange**: The fees paid to the issuer for each payment made\
+            \ with the card network.\n   * **SchemeFee**: The fees paid to the card\
+            \ scheme for using their network. \n* **Commission**: Your platform's\
+            \ commission on the payment (specified in `amount`), booked to your liable\
+            \ balance account.\n* **Remainder**: The amount left over after a currency\
+            \ conversion, booked to the specified `account`.\n* **Surcharge**: The\
+            \ payment acceptance fee imposed by the card scheme or debit network provider,\
+            \ paid by your user's customer.\n* **TopUp**: Allows you and your users\
+            \ to top up balance accounts using direct debit, card payments, or other\
+            \ payment methods.\n* **VAT**: The value-added tax charged on the payment,\
+            \ booked to your platforms liable balance account.\n* **Default**: In\
+            \ very specific use cases, allows you to book the specified `amount` to\
+            \ the specified `account`. For more information, contact Adyen support.\n\
+            \nPossible values for the [Classic Platforms integration](https://docs.adyen.com/classic-platforms):\
+            \ **Commission**, **Default**, **MarketPlace**, **PaymentFee**, **VAT**."
+          enum:
+          - Default
+          - PaymentFee
+          - VAT
+          - Commission
+          - MarketPlace
+          - Verification
+          - BalanceAccount
+          - Remainder
+          - Surcharge
+          - Tip
+          - TopUp
+          - AcquiringFees
+          - Interchange
+          - SchemeFee
+          - AdyenFees
+          - AdyenCommission
+          - AdyenMarkup
+      required:
+      - type
+    SessionPatchSplitAmount:
+      type: object
+      properties:
+        currency:
+          type: string
+          description: The three-character [ISO currency code](https://docs.adyen.com/development-resources/currency-codes).
+            By default, this is the original payment currency.
+        value:
+          type: integer
+          format: int64
+          description: The value of the split amount, in [minor units](https://docs.adyen.com/development-resources/currency-codes).
+      required:
+      - value
     ShopperIdPaymentMethod:
       type: object
       discriminator:
@@ -18717,7 +19188,9 @@ components:
           description: 'The two-letter country code governing the shopper''s tax processing,
             in [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2)
             format. Supported value: **IN**.'
-          minLength: 1
+          maxLength: 2
+          minLength: 2
+          pattern: ^[a-zA-Z]{2}$
         taxIdentificationNumber:
           type: string
           description: The tax identification number submitted for verification.
@@ -18817,6 +19290,11 @@ components:
       type: string
       enum:
       - PAN
+    TaxVerificationResult:
+      type: string
+      enum:
+      - valid
+      - invalid
     TaxableAmount:
       type: object
       properties:
@@ -18933,42 +19411,71 @@ components:
       properties:
         reason:
           type: string
-          description: The human-readable reason for an **INVALID** or **UNKNOWN**
-            verification result.
+          description: The human-readable reason for an **invalid** verification result.
         reasonCode:
           type: string
-          description: The code for an unsuccessful verification, if available.
+          description: 'The code for an **invalid** verification result. Current codes
+            include:
+
+
+            * **invalidTaxIdentificationNumberFormat**: the tax identification number
+            format is invalid.
+
+            * **corporateTaxIdentificationNotAllowed**: a corporate tax identification
+            number is not accepted for this merchant account.
+
+            * **invalidTaxIdentificationNumber**: the tax identification number could
+            not be verified as valid.
+
+            * **verificationUnavailable**: the verification service did not return
+            a response.
+
+            * **missingVerifiedDetails**: verification did not return the required
+            verified name or date of birth.
+
+
+            Additional codes can be introduced. Handle unrecognized codes using the
+            `result` and `reason` fields.
+
+            '
         result:
-          $ref: '#/components/schemas/Result'
+          $ref: '#/components/schemas/TaxVerificationResult'
           description: 'The result of verifying the shopper''s tax identification.
             Possible results for this endpoint:
 
 
-            * **VALID**: verification succeeded. The response includes a token and
+            * **valid**: verification succeeded. The response includes a token and
             masked tax identification.
 
-            * **INVALID**: the tax identification is invalid or unsupported. The response
-            includes a `reason` and no token.
+            * **invalid**: the tax identification is invalid or its verified details
+            are incomplete. The response includes a `reason` and no token.
 
-            * **UNKNOWN**: verification did not return the required details. The response
-            includes a `reason` and no token.
+
+            When verified details are incomplete, `result` is **invalid** and `reasonCode`
+            is **missingVerifiedDetails**.
+
+            The response does not include `verifiedShopperTaxIdentificationToken`
+            or `verifiedShopperTaxIdentification`.
 
             '
         taxVerificationReference:
           type: string
           description: The unique reference for the verification. Returned only when
-            `result` is **VALID**.
+            `result` is **valid**.
           maxLength: 64
           minLength: 8
         verifiedShopperTaxIdentification:
           $ref: '#/components/schemas/VerifiedShopperTaxIdentification'
           description: The masked representation of the verified tax identification.
-            Returned only when `result` is **VALID**.
+            Returned only when `result` is **valid**.
         verifiedShopperTaxIdentificationToken:
           type: string
           description: The encrypted and signed token representing a successful verification.
-            Returned only when `result` is **VALID**. Submit this value as `shopperTaxIdentification.verifiedShopperTaxIdentificationToken`
+            Returned only when `result` is **valid**. Submit this value as `shopperTaxIdentification.verifiedShopperTaxIdentificationToken`
             in `/payments` with the same `shopperReference` used for verification.
+            The token expires 21600 seconds (six hours) after issuance by default.
+            `/payments` rejects expired tokens. Call `/verifyShopperTaxIdentification`
+            again to obtain a new token.
   parameters:
     Idempotency-Key:
       name: Idempotency-Key
