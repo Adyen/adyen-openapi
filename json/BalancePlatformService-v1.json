@@ -2,7 +2,7 @@
   "openapi" : "3.1.0",
   "info" : {
     "title" : "Configuration API",
-    "description" : "The Configuration API allows you to manage your balance platform where you can create account holders, balance accounts, cards, and business accounts.\n\n## Authentication\nEach request to the Configuration API must be signed with an API key. Generate an API key in your Customer Area if you have a [platform setup](https://docs.adyen.com/platforms/manage-access/api-credentials-web-service/#generate-api-key) or [marketplace setup](https://docs.adyen.com/marketplaces/manage-access/api-credentials-web-service/#generate-api-key).\n\n If you have an Adyen Issuing integration, [generate an API key](https://docs.adyen.com/issuing/manage-access/api-credentials-web-service/#generate-api-key) in your Balance Platform Customer Area.\n\nTo connect to the API, add an `X-API-Key` header with the API key as the value, for example:\n\n ```\ncurl\n-H \"Content-Type: application/json\" \\\n-H \"X-API-Key: YOUR_API_KEY\" \\\n...\n```\n\n## Versioning\nThe Configuration API supports [versioning](https://docs.adyen.com/development-resources/versioning) using a version suffix in the endpoint URL. This suffix has the following format: \"vXX\", where XX is the version number.\n\nFor example:\n```\nhttps://balanceplatform-api-test.adyen.com/bcl/v1/accountHolders\n```\n## Going live\nWhen going live, generate an API key in your [live Customer Area](https://ca-live.adyen.com/ca/) if you have an Adyen for Platforms integration or [live Balance Platform Customer Area](https://balanceplatform-live.adyen.com/balanceplatform/) if you have an Adyen Issuing integration.You can then use the API key to send requests to `https://balanceplatform-api-live.adyen.com/bcl/v1`.",
+    "description" : "The Configuration API allows you to manage your balance platform where you can create account holders, balance accounts, cards, and business accounts.\n\n## Authentication\nEach request to the Configuration API must be signed with an API key. Generate an API key in your [Customer Area](https://ca-test.adyen.com/ca/).\n\nTo connect to the API, add an `X-API-Key` header with the API key as the value, for example:\n\n ```\ncurl\n-H \"Content-Type: application/json\" \\\n-H \"X-API-Key: YOUR_API_KEY\" \\\n...\n```\n\n## Versioning\nThe Configuration API supports [versioning](https://docs.adyen.com/development-resources/versioning) using a version suffix in the endpoint URL. This suffix has the following format: \"vXX\", where XX is the version number.\n\nFor example:\n```\nhttps://balanceplatform-api-test.adyen.com/bcl/v1/accountHolders\n```\n## Going live\nWhen going live, generate an API key in your [live Customer Area](https://ca-live.adyen.com/ca/). You can then use the API key to send requests to `https://balanceplatform-api-live.adyen.com/bcl/v1`.",
     "termsOfService" : "https://www.adyen.com/legal/terms-and-conditions",
     "contact" : {
       "name" : "Adyen Developer Experience team",
@@ -29,6 +29,8 @@
   }, {
     "name" : "Authorized card users"
   }, {
+    "name" : "Recurring top ups"
+  }, {
     "name" : "Payment instruments"
   }, {
     "name" : "Payment instrument groups"
@@ -45,9 +47,9 @@
   }, {
     "name" : "Card orders"
   }, {
-    "name" : "Manage card PIN"
-  }, {
     "name" : "Direct debit mandates"
+  }, {
+    "name" : "Manage card PIN"
   }, {
     "name" : "Transfer routes"
   }, {
@@ -5727,6 +5729,13 @@
                     "value" : {
                       "legalEntityIds" : [ "LE328V522322685LV3KTNF35M", "LE328SW223226B5LWVWNQ8THN" ]
                     }
+                  },
+                  "authorisedCardUsers-empty" : {
+                    "summary" : "Empty list of authorized users of the payment instrument",
+                    "description" : "The payment instrument does not have any authorized users, so the response contains an empty array.",
+                    "value" : {
+                      "legalEntityIds" : [ ]
+                    }
                   }
                 }
               }
@@ -5803,25 +5812,11 @@
             }
           },
           "422" : {
-            "description" : "Unprocessable Entity - a request validation error.",
+            "description" : "Unprocessable Entity",
             "content" : {
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/DefaultErrorResponseEntity"
-                },
-                "examples" : {
-                  "authorisedCardUsers-422" : {
-                    "summary" : "Business constraint violation",
-                    "description" : "Response returned when request fields were invalid.",
-                    "value" : {
-                      "type" : "https://docs.adyen.com/errors/unprocessable-entity",
-                      "errorCode" : "999_422_002",
-                      "title" : "Business constraint violation",
-                      "detail" : "There is not any legal entity tied to this payment instrument.",
-                      "requestId" : "4949a74bb7be732e559808a8ac3a86fc",
-                      "status" : 422
-                    }
-                  }
                 }
               }
             }
@@ -6734,6 +6729,11 @@
             "format" : "int64",
             "description" : "The sum of the transactions that will be settled in the future."
           },
+          "pendingAvailable" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "The balance that will become the available balance after the pending balance is settled.\n\nThe pending available balance is equal to the lower of the following:\n- The `pending` balance\n- The `pending` balance plus the `available` balance."
+          },
           "reserved" : {
             "type" : "integer",
             "format" : "int64",
@@ -6982,6 +6982,27 @@
         "properties" : {
           "accountIdentification" : {
             "description" : "Contains the bank account details. The fields required in this object depend on the country of the bank account and the currency of the transfer.",
+            "discriminator" : {
+              "propertyName" : "type",
+              "mapping" : {
+                "iban" : "#/components/schemas/IbanAccountIdentification",
+                "numberAndBic" : "#/components/schemas/NumberAndBicAccountIdentification",
+                "auLocal" : "#/components/schemas/AULocalAccountIdentification",
+                "czLocal" : "#/components/schemas/CZLocalAccountIdentification",
+                "noLocal" : "#/components/schemas/NOLocalAccountIdentification",
+                "plLocal" : "#/components/schemas/PLLocalAccountIdentification",
+                "huLocal" : "#/components/schemas/HULocalAccountIdentification",
+                "seLocal" : "#/components/schemas/SELocalAccountIdentification",
+                "sgLocal" : "#/components/schemas/SGLocalAccountIdentification",
+                "ukLocal" : "#/components/schemas/UKLocalAccountIdentification",
+                "usLocal" : "#/components/schemas/USLocalAccountIdentification",
+                "brLocal" : "#/components/schemas/BRLocalAccountIdentification",
+                "dkLocal" : "#/components/schemas/DKLocalAccountIdentification",
+                "caLocal" : "#/components/schemas/CALocalAccountIdentification",
+                "nzLocal" : "#/components/schemas/NZLocalAccountIdentification",
+                "hkLocal" : "#/components/schemas/HKLocalAccountIdentification"
+              }
+            },
             "oneOf" : [ {
               "$ref" : "#/components/schemas/AULocalAccountIdentification"
             }, {
@@ -7092,6 +7113,27 @@
         "properties" : {
           "accountIdentification" : {
             "description" : "Bank account identification.",
+            "discriminator" : {
+              "propertyName" : "type",
+              "mapping" : {
+                "iban" : "#/components/schemas/IbanAccountIdentification",
+                "numberAndBic" : "#/components/schemas/NumberAndBicAccountIdentification",
+                "auLocal" : "#/components/schemas/AULocalAccountIdentification",
+                "czLocal" : "#/components/schemas/CZLocalAccountIdentification",
+                "noLocal" : "#/components/schemas/NOLocalAccountIdentification",
+                "plLocal" : "#/components/schemas/PLLocalAccountIdentification",
+                "huLocal" : "#/components/schemas/HULocalAccountIdentification",
+                "seLocal" : "#/components/schemas/SELocalAccountIdentification",
+                "sgLocal" : "#/components/schemas/SGLocalAccountIdentification",
+                "ukLocal" : "#/components/schemas/UKLocalAccountIdentification",
+                "usLocal" : "#/components/schemas/USLocalAccountIdentification",
+                "brLocal" : "#/components/schemas/BRLocalAccountIdentification",
+                "dkLocal" : "#/components/schemas/DKLocalAccountIdentification",
+                "caLocal" : "#/components/schemas/CALocalAccountIdentification",
+                "nzLocal" : "#/components/schemas/NZLocalAccountIdentification",
+                "hkLocal" : "#/components/schemas/HKLocalAccountIdentification"
+              }
+            },
             "oneOf" : [ {
               "$ref" : "#/components/schemas/AULocalAccountIdentification"
             }, {
@@ -8330,6 +8372,12 @@
             "type" : "array",
             "description" : "Contains optional, additional business account details. Returned when you create a payment instrument with `type` **bankAccount**.",
             "items" : {
+              "discriminator" : {
+                "propertyName" : "type",
+                "mapping" : {
+                  "iban" : "#/components/schemas/IbanAccountIdentification"
+                }
+              },
               "oneOf" : [ {
                 "$ref" : "#/components/schemas/IbanAccountIdentification"
               } ]
@@ -9050,7 +9098,7 @@
           },
           "type" : {
             "type" : "string",
-            "description" : "Type of conditions provided in the rule.\n\nPossible values:\n  * **allowList**: The rule provides categories (such as country and MCC) where payments must be allowed.\n * **blockList**: The rule provides categories (such as country and MCC) where payments must be blocked.\n * **maxUsage**: The rule sets limits for the maximum amount or maximum number of transactions for the lifetime of the payment instrument.\n * **velocity**: The rule sets limits for the maximum amount or maximum number of transactions for a given time interval.\n",
+            "description" : "Type of conditions provided in the rule.\n\nPossible values: **allowList**, **blockList**, **maxUsage**, **velocity**.\n\nFor more information about these values, see [rule types](https://docs.adyen.com/issuing/authorisation/transaction-rules#rule-types).\n",
             "enum" : [ "allowList", "blockList", "maxUsage", "velocity" ]
           }
         },
@@ -9140,7 +9188,7 @@
           },
           "type" : {
             "type" : "string",
-            "description" : "Type of conditions provided in the rule.\n\nPossible values:\n  * **allowList**: The rule provides categories (such as country and MCC) where payments must be allowed.\n * **blockList**: The rule provides categories (such as country and MCC) where payments must be blocked.\n * **maxUsage**: The rule sets limits for the maximum amount or maximum number of transactions for the lifetime of the payment instrument.\n * **velocity**: The rule sets limits for the maximum amount or maximum number of transactions for a given time interval.\n",
+            "description" : "Type of conditions provided in the rule.\n\nPossible values: **allowList**, **blockList**, **maxUsage**, **velocity**.\n\nFor more information about these values, see [rule types](https://docs.adyen.com/issuing/authorisation/transaction-rules#rule-types).\n",
             "enum" : [ "allowList", "blockList", "maxUsage", "velocity" ]
           }
         },
@@ -9207,6 +9255,21 @@
             "type" : "array",
             "description" : "A set of rules defined by clearing houses and banking partners. Your transfer request must adhere to these rules to ensure successful initiation of transfer. Based on the priority, one or more requirements may be returned. Each requirement is defined with a `type` and `description`.",
             "items" : {
+              "discriminator" : {
+                "propertyName" : "type",
+                "mapping" : {
+                  "amountMinMaxRequirement" : "#/components/schemas/AmountMinMaxRequirement",
+                  "additionalBankIdentificationRequirement" : "#/components/schemas/AdditionalBankIdentificationRequirement",
+                  "addressRequirement" : "#/components/schemas/AddressRequirement",
+                  "amountNonZeroDecimalsRequirement" : "#/components/schemas/AmountNonZeroDecimalsRequirement",
+                  "bankAccountIdentificationTypeRequirement" : "#/components/schemas/BankAccountIdentificationTypeRequirement",
+                  "ibanAccountIdentificationRequirement" : "#/components/schemas/IbanAccountIdentificationRequirement",
+                  "paymentInstrumentRequirement" : "#/components/schemas/PaymentInstrumentRequirement",
+                  "usInternationalAchAddressRequirement" : "#/components/schemas/USInternationalAchAddressRequirement",
+                  "usInstantPayoutAddressRequirement" : "#/components/schemas/USInstantPayoutAddressRequirement",
+                  "usInternationalAchPriorityRequirement" : "#/components/schemas/USInternationalAchPriorityRequirement"
+                }
+              },
               "oneOf" : [ {
                 "$ref" : "#/components/schemas/AdditionalBankIdentificationRequirement"
               }, {
@@ -9411,6 +9474,12 @@
             "type" : "array",
             "description" : "Contains optional, additional business account details. Returned when you create a payment instrument with `type` **bankAccount**.",
             "items" : {
+              "discriminator" : {
+                "propertyName" : "type",
+                "mapping" : {
+                  "iban" : "#/components/schemas/IbanAccountIdentification"
+                }
+              },
               "oneOf" : [ {
                 "$ref" : "#/components/schemas/IbanAccountIdentification"
               } ]
@@ -9993,7 +10062,8 @@
             "available" : 0,
             "balance" : 0,
             "currency" : "EUR",
-            "reserved" : 0
+            "reserved" : 0,
+            "pendingAvailable" : 0
           } ],
           "id" : "BA3227C223222B5BLP6JQC3FD",
           "paymentInstruments" : [ {

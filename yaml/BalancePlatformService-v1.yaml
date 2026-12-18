@@ -4,21 +4,16 @@ info:
   description: "The Configuration API allows you to manage your balance platform where\
     \ you can create account holders, balance accounts, cards, and business accounts.\n\
     \n## Authentication\nEach request to the Configuration API must be signed with\
-    \ an API key. Generate an API key in your Customer Area if you have a [platform\
-    \ setup](https://docs.adyen.com/platforms/manage-access/api-credentials-web-service/#generate-api-key)\
-    \ or [marketplace setup](https://docs.adyen.com/marketplaces/manage-access/api-credentials-web-service/#generate-api-key).\n\
-    \n If you have an Adyen Issuing integration, [generate an API key](https://docs.adyen.com/issuing/manage-access/api-credentials-web-service/#generate-api-key)\
-    \ in your Balance Platform Customer Area.\n\nTo connect to the API, add an `X-API-Key`\
-    \ header with the API key as the value, for example:\n\n ```\ncurl\n-H \"Content-Type:\
-    \ application/json\" \\\n-H \"X-API-Key: YOUR_API_KEY\" \\\n...\n```\n\n## Versioning\n\
-    The Configuration API supports [versioning](https://docs.adyen.com/development-resources/versioning)\
+    \ an API key. Generate an API key in your [Customer Area](https://ca-test.adyen.com/ca/).\n\
+    \nTo connect to the API, add an `X-API-Key` header with the API key as the value,\
+    \ for example:\n\n ```\ncurl\n-H \"Content-Type: application/json\" \\\n-H \"\
+    X-API-Key: YOUR_API_KEY\" \\\n...\n```\n\n## Versioning\nThe Configuration API\
+    \ supports [versioning](https://docs.adyen.com/development-resources/versioning)\
     \ using a version suffix in the endpoint URL. This suffix has the following format:\
     \ \"vXX\", where XX is the version number.\n\nFor example:\n```\nhttps://balanceplatform-api-test.adyen.com/bcl/v1/accountHolders\n\
     ```\n## Going live\nWhen going live, generate an API key in your [live Customer\
-    \ Area](https://ca-live.adyen.com/ca/) if you have an Adyen for Platforms integration\
-    \ or [live Balance Platform Customer Area](https://balanceplatform-live.adyen.com/balanceplatform/)\
-    \ if you have an Adyen Issuing integration.You can then use the API key to send\
-    \ requests to `https://balanceplatform-api-live.adyen.com/bcl/v1`."
+    \ Area](https://ca-live.adyen.com/ca/). You can then use the API key to send requests\
+    \ to `https://balanceplatform-api-live.adyen.com/bcl/v1`."
   termsOfService: https://www.adyen.com/legal/terms-and-conditions
   contact:
     name: Adyen Developer Experience team
@@ -35,6 +30,7 @@ tags:
 - name: Managed payout schedules
 - name: Custom payout schedules (sweeps)
 - name: Authorized card users
+- name: Recurring top ups
 - name: Payment instruments
 - name: Payment instrument groups
 - name: Transaction rules
@@ -43,8 +39,8 @@ tags:
 - name: Grant accounts
 - name: Grant offers
 - name: Card orders
-- name: Manage card PIN
 - name: Direct debit mandates
+- name: Manage card PIN
 - name: Transfer routes
 - name: SCA device management
 - name: Transfer limits - balance account level
@@ -3890,6 +3886,12 @@ paths:
                     legalEntityIds:
                     - LE328V522322685LV3KTNF35M
                     - LE328SW223226B5LWVWNQ8THN
+                authorisedCardUsers-empty:
+                  summary: Empty list of authorized users of the payment instrument
+                  description: The payment instrument does not have any authorized
+                    users, so the response contains an empty array.
+                  value:
+                    legalEntityIds: []
         '401':
           description: Unauthorized
           content:
@@ -3942,22 +3944,11 @@ paths:
                     requestId: 2fd2bd9cd4739575c5c562f0ff1e7396
                     status: 404
         '422':
-          description: Unprocessable Entity - a request validation error.
+          description: Unprocessable Entity
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/DefaultErrorResponseEntity'
-              examples:
-                authorisedCardUsers-422:
-                  summary: Business constraint violation
-                  description: Response returned when request fields were invalid.
-                  value:
-                    type: https://docs.adyen.com/errors/unprocessable-entity
-                    errorCode: '999_422_002'
-                    title: Business constraint violation
-                    detail: There is not any legal entity tied to this payment instrument.
-                    requestId: 4949a74bb7be732e559808a8ac3a86fc
-                    status: 422
       x-methodName: getAllAuthorisedCardUsers
       x-sortIndex: 2
     post:
@@ -4921,6 +4912,18 @@ components:
           type: integer
           format: int64
           description: The sum of the transactions that will be settled in the future.
+        pendingAvailable:
+          type: integer
+          format: int64
+          description: 'The balance that will become the available balance after the
+            pending balance is settled.
+
+
+            The pending available balance is equal to the lower of the following:
+
+            - The `pending` balance
+
+            - The `pending` balance plus the `available` balance.'
         reserved:
           type: integer
           format: int64
@@ -5217,6 +5220,25 @@ components:
           description: Contains the bank account details. The fields required in this
             object depend on the country of the bank account and the currency of the
             transfer.
+          discriminator:
+            propertyName: type
+            mapping:
+              iban: '#/components/schemas/IbanAccountIdentification'
+              numberAndBic: '#/components/schemas/NumberAndBicAccountIdentification'
+              auLocal: '#/components/schemas/AULocalAccountIdentification'
+              czLocal: '#/components/schemas/CZLocalAccountIdentification'
+              noLocal: '#/components/schemas/NOLocalAccountIdentification'
+              plLocal: '#/components/schemas/PLLocalAccountIdentification'
+              huLocal: '#/components/schemas/HULocalAccountIdentification'
+              seLocal: '#/components/schemas/SELocalAccountIdentification'
+              sgLocal: '#/components/schemas/SGLocalAccountIdentification'
+              ukLocal: '#/components/schemas/UKLocalAccountIdentification'
+              usLocal: '#/components/schemas/USLocalAccountIdentification'
+              brLocal: '#/components/schemas/BRLocalAccountIdentification'
+              dkLocal: '#/components/schemas/DKLocalAccountIdentification'
+              caLocal: '#/components/schemas/CALocalAccountIdentification'
+              nzLocal: '#/components/schemas/NZLocalAccountIdentification'
+              hkLocal: '#/components/schemas/HKLocalAccountIdentification'
           oneOf:
           - $ref: '#/components/schemas/AULocalAccountIdentification'
           - $ref: '#/components/schemas/BRLocalAccountIdentification'
@@ -5331,6 +5353,25 @@ components:
       properties:
         accountIdentification:
           description: Bank account identification.
+          discriminator:
+            propertyName: type
+            mapping:
+              iban: '#/components/schemas/IbanAccountIdentification'
+              numberAndBic: '#/components/schemas/NumberAndBicAccountIdentification'
+              auLocal: '#/components/schemas/AULocalAccountIdentification'
+              czLocal: '#/components/schemas/CZLocalAccountIdentification'
+              noLocal: '#/components/schemas/NOLocalAccountIdentification'
+              plLocal: '#/components/schemas/PLLocalAccountIdentification'
+              huLocal: '#/components/schemas/HULocalAccountIdentification'
+              seLocal: '#/components/schemas/SELocalAccountIdentification'
+              sgLocal: '#/components/schemas/SGLocalAccountIdentification'
+              ukLocal: '#/components/schemas/UKLocalAccountIdentification'
+              usLocal: '#/components/schemas/USLocalAccountIdentification'
+              brLocal: '#/components/schemas/BRLocalAccountIdentification'
+              dkLocal: '#/components/schemas/DKLocalAccountIdentification'
+              caLocal: '#/components/schemas/CALocalAccountIdentification'
+              nzLocal: '#/components/schemas/NZLocalAccountIdentification'
+              hkLocal: '#/components/schemas/HKLocalAccountIdentification'
           oneOf:
           - $ref: '#/components/schemas/AULocalAccountIdentification'
           - $ref: '#/components/schemas/BRLocalAccountIdentification'
@@ -6581,6 +6622,10 @@ components:
           description: Contains optional, additional business account details. Returned
             when you create a payment instrument with `type` **bankAccount**.
           items:
+            discriminator:
+              propertyName: type
+              mapping:
+                iban: '#/components/schemas/IbanAccountIdentification'
             oneOf:
             - $ref: '#/components/schemas/IbanAccountIdentification'
         balanceAccountId:
@@ -7379,14 +7424,15 @@ components:
           - inactive
         type:
           type: string
-          description: "Type of conditions provided in the rule.\n\nPossible values:\n\
-            \  * **allowList**: The rule provides categories (such as country and\
-            \ MCC) where payments must be allowed.\n * **blockList**: The rule provides\
-            \ categories (such as country and MCC) where payments must be blocked.\n\
-            \ * **maxUsage**: The rule sets limits for the maximum amount or maximum\
-            \ number of transactions for the lifetime of the payment instrument.\n\
-            \ * **velocity**: The rule sets limits for the maximum amount or maximum\
-            \ number of transactions for a given time interval.\n"
+          description: 'Type of conditions provided in the rule.
+
+
+            Possible values: **allowList**, **blockList**, **maxUsage**, **velocity**.
+
+
+            For more information about these values, see [rule types](https://docs.adyen.com/issuing/authorisation/transaction-rules#rule-types).
+
+            '
           enum:
           - allowList
           - blockList
@@ -7506,14 +7552,15 @@ components:
           - inactive
         type:
           type: string
-          description: "Type of conditions provided in the rule.\n\nPossible values:\n\
-            \  * **allowList**: The rule provides categories (such as country and\
-            \ MCC) where payments must be allowed.\n * **blockList**: The rule provides\
-            \ categories (such as country and MCC) where payments must be blocked.\n\
-            \ * **maxUsage**: The rule sets limits for the maximum amount or maximum\
-            \ number of transactions for the lifetime of the payment instrument.\n\
-            \ * **velocity**: The rule sets limits for the maximum amount or maximum\
-            \ number of transactions for a given time interval.\n"
+          description: 'Type of conditions provided in the rule.
+
+
+            Possible values: **allowList**, **blockList**, **maxUsage**, **velocity**.
+
+
+            For more information about these values, see [rule types](https://docs.adyen.com/issuing/authorisation/transaction-rules#rule-types).
+
+            '
           enum:
           - allowList
           - blockList
@@ -7632,6 +7679,19 @@ components:
             initiation of transfer. Based on the priority, one or more requirements
             may be returned. Each requirement is defined with a `type` and `description`.
           items:
+            discriminator:
+              propertyName: type
+              mapping:
+                amountMinMaxRequirement: '#/components/schemas/AmountMinMaxRequirement'
+                additionalBankIdentificationRequirement: '#/components/schemas/AdditionalBankIdentificationRequirement'
+                addressRequirement: '#/components/schemas/AddressRequirement'
+                amountNonZeroDecimalsRequirement: '#/components/schemas/AmountNonZeroDecimalsRequirement'
+                bankAccountIdentificationTypeRequirement: '#/components/schemas/BankAccountIdentificationTypeRequirement'
+                ibanAccountIdentificationRequirement: '#/components/schemas/IbanAccountIdentificationRequirement'
+                paymentInstrumentRequirement: '#/components/schemas/PaymentInstrumentRequirement'
+                usInternationalAchAddressRequirement: '#/components/schemas/USInternationalAchAddressRequirement'
+                usInstantPayoutAddressRequirement: '#/components/schemas/USInstantPayoutAddressRequirement'
+                usInternationalAchPriorityRequirement: '#/components/schemas/USInternationalAchPriorityRequirement'
             oneOf:
             - $ref: '#/components/schemas/AdditionalBankIdentificationRequirement'
             - $ref: '#/components/schemas/AddressRequirement'
@@ -7859,6 +7919,10 @@ components:
           description: Contains optional, additional business account details. Returned
             when you create a payment instrument with `type` **bankAccount**.
           items:
+            discriminator:
+              propertyName: type
+              mapping:
+                iban: '#/components/schemas/IbanAccountIdentification'
             oneOf:
             - $ref: '#/components/schemas/IbanAccountIdentification'
         balanceAccountId:
@@ -8587,6 +8651,7 @@ components:
           balance: 0
           currency: EUR
           reserved: 0
+          pendingAvailable: 0
         id: BA3227C223222B5BLP6JQC3FD
         paymentInstruments:
         - id: PI32272223222B5BRM4FZ7J9J
