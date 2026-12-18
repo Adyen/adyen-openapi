@@ -2961,6 +2961,26 @@
                 }
               }
             }
+          },
+          "422" : {
+            "description" : "Unprocessable Entity - a request validation error.",
+            "headers" : {
+              "Idempotency-Key" : {
+                "$ref" : "#/components/headers/Idempotency-Key"
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ServiceError"
+                },
+                "examples" : {
+                  "generic" : {
+                    "$ref" : "#/components/examples/generic-422"
+                  }
+                }
+              }
+            }
           }
         },
         "security" : [ {
@@ -5629,6 +5649,29 @@
         },
         "title" : "BLIK"
       },
+      "BrTaxCalculation" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "fiscalDocument" : {
+            "$ref" : "#/components/schemas/FiscalDocument",
+            "description" : "The fiscal document the tax relates to. Optional: Adyen still splits the tax without it, for example for prepaid orders. Adyen checks the format only, not whether the document exists."
+          },
+          "taxAmounts" : {
+            "type" : "array",
+            "description" : "The tax amounts that are included in `amount.value`. Send exactly one entry of type **brCbs** and exactly one of type **brIbs**. Together the entries must not exceed `amount.value`. The request must also contain `socialSecurityNumber` with the CNPJ of the customer.",
+            "items" : {
+              "$ref" : "#/components/schemas/TaxAmountEntry"
+            }
+          },
+          "taxCountryCode" : {
+            "type" : "string",
+            "description" : "The two-letter [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) country code whose tax rules apply.",
+            "enum" : [ "BR" ]
+          }
+        },
+        "required" : [ "taxAmounts", "taxCountryCode" ]
+      },
       "BrowserInfo" : {
         "type" : "object",
         "additionalProperties" : false,
@@ -7111,7 +7154,7 @@
           },
           "authenticationData" : {
             "$ref" : "#/components/schemas/AuthenticationData",
-            "description" : "Configuration data for 3DS payments.",
+            "description" : "Configuration data for 3DS payments.\n\nNot supported when `mode` is **hosted**.",
             "x-addedInVersion" : "69"
           },
           "billingAddress" : {
@@ -7132,7 +7175,7 @@
           },
           "channel" : {
             "type" : "string",
-            "description" : "The platform where a payment transaction takes place. This field is optional for filtering out payment methods that are only available on specific platforms. If this value is not set, then we will try to infer it from the `sdkVersion` or `token`.\n\nPossible values:\n* **iOS**\n* **Android**\n* **Web**",
+            "description" : "The platform where a payment transaction takes place. This field is optional for filtering out payment methods that are only available on specific platforms. If this value is not set, then we will try to infer it from the `sdkVersion` or `token`.\n\nPossible values:\n* **iOS**\n* **Android**\n* **Web**\n\nNot supported when `mode` is **hosted**.",
             "enum" : [ "iOS", "Android", "Web" ]
           },
           "company" : {
@@ -7172,7 +7215,7 @@
           "enhancedSchemeData" : {
             "$ref" : "#/components/schemas/EnhancedSchemeData",
             "description" : "[Enhanced scheme data](https://docs.adyen.com/payment-methods/cards/enhanced-scheme-data/) that may be required for processing the payment and/or interchange savings can apply.",
-            "x-addedInVersion" : "72"
+            "x-addedInVersion" : "70"
           },
           "expiresAt" : {
             "type" : "string",
@@ -7181,11 +7224,11 @@
           },
           "fundOrigin" : {
             "$ref" : "#/components/schemas/FundOrigin",
-            "description" : "The person or entity funding the money."
+            "description" : "The person or entity funding the money.\n\nNot supported when `mode` is **hosted**."
           },
           "fundRecipient" : {
             "$ref" : "#/components/schemas/FundRecipient",
-            "description" : "the person or entity receiving the money"
+            "description" : "the person or entity receiving the money\n\nNot supported when `mode` is **hosted**."
           },
           "installmentOptions" : {
             "type" : "object",
@@ -7227,7 +7270,7 @@
           "mode" : {
             "type" : "string",
             "default" : "embedded",
-            "description" : "Indicates the type of front end integration. Possible values:\n* **embedded** (default): Drop-in or Components integration\n* **hosted**: Hosted Checkout integration",
+            "description" : "Indicates the type of front end integration. Possible values:\n* **embedded** (default): Drop-in or Components integration\n* **hosted**: Hosted Checkout integration\n\nThe following fields are not supported when `mode` is **hosted**: `authenticationData`, `channel`, `fundOrigin`, `fundRecipient`, `platformChargebackLogic`, `redirectFromIssuerMethod`, `redirectToIssuerMethod`, `shopperIP`, `threeDSAuthenticationOnly`.",
             "enum" : [ "embedded", "hosted" ],
             "x-addedInVersion" : "69"
           },
@@ -7242,7 +7285,7 @@
           },
           "platformChargebackLogic" : {
             "$ref" : "#/components/schemas/PlatformChargebackLogic",
-            "description" : "Defines how to book chargebacks when using [Adyen for Platforms](https://docs.adyen.com/adyen-for-platforms-model).",
+            "description" : "Defines how to book chargebacks when using [Adyen for Platforms](https://docs.adyen.com/adyen-for-platforms-model).\n\nNot supported when `mode` is **hosted**.",
             "x-addedInVersion" : "70"
           },
           "recurringExpiry" : {
@@ -7260,11 +7303,11 @@
           },
           "redirectFromIssuerMethod" : {
             "type" : "string",
-            "description" : "Specifies the redirect method (GET or POST) when redirecting back from the issuer."
+            "description" : "Specifies the redirect method (GET or POST) when redirecting back from the issuer.\n\nNot supported when `mode` is **hosted**."
           },
           "redirectToIssuerMethod" : {
             "type" : "string",
-            "description" : "Specifies the redirect method (GET or POST) when redirecting to the issuer."
+            "description" : "Specifies the redirect method (GET or POST) when redirecting to the issuer.\n\nNot supported when `mode` is **hosted**."
           },
           "reference" : {
             "type" : "string",
@@ -7290,7 +7333,7 @@
           },
           "shopperIP" : {
             "type" : "string",
-            "description" : "The shopper's IP address. We recommend that you provide this data, as it is used in a number of risk checks (for instance, number of payment attempts or location-based checks).\n> Required for Visa and JCB transactions that require 3D Secure 2 authentication for all web and mobile integrations, if you did not include the `shopperEmail`. For native mobile integrations, the field is required to support cases where authentication is routed to the redirect flow. This field is also mandatory for some merchants depending on your business model. For more information, [contact Support](https://www.adyen.help/hc/en-us/requests/new)."
+            "description" : "The shopper's IP address. We recommend that you provide this data, as it is used in a number of risk checks (for instance, number of payment attempts or location-based checks).\n> Required for Visa and JCB transactions that require 3D Secure 2 authentication for all web and mobile integrations, if you did not include the `shopperEmail`. For native mobile integrations, the field is required to support cases where authentication is routed to the redirect flow. This field is also mandatory for some merchants depending on your business model. For more information, [contact Support](https://www.adyen.help/hc/en-us/requests/new).\n\nNot supported when `mode` is **hosted**."
           },
           "shopperInteraction" : {
             "type" : "string",
@@ -7358,6 +7401,19 @@
             "enum" : [ "askForConsent", "disabled", "enabled" ],
             "x-addedInVersion" : "70"
           },
+          "taxCalculation" : {
+            "description" : "The tax amounts for Brazil (CBS and IBS) included in `amount.value`. Set `taxCountryCode` to **BR**. Adyen splits the tax only when the shopper pays with Pix; other payment methods are processed without a tax split. The customer CNPJ must be in `socialSecurityNumber`, in the session or in the payment request. Sessions do not support `taxCalculationToken`.",
+            "discriminator" : {
+              "propertyName" : "taxCountryCode",
+              "mapping" : {
+                "BR" : "#/components/schemas/BrTaxCalculation"
+              }
+            },
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/BrTaxCalculation"
+            } ],
+            "x-addedInVersion" : "72"
+          },
           "telephoneNumber" : {
             "type" : "string",
             "description" : "The shopper's telephone number.\n The phone number must include a plus sign (+) and a country code (1-3 digits), followed by the number (4-15 digits). If the value you provide does not follow the guidelines, we do not submit it for authentication.\n> Required for Visa and JCB transactions that require 3D Secure 2 authentication, if you did not include the `shopperEmail`."
@@ -7379,7 +7435,7 @@
             "type" : "boolean",
             "default" : false,
             "deprecated" : true,
-            "description" : "Required to trigger the [authentication-only flow](https://docs.adyen.com/online-payments/3d-secure/authentication-only/). If set to **true**, you will only perform the 3D Secure 2 authentication, and will not proceed to the payment authorization.\n\nDefault: **false**.",
+            "description" : "Required to trigger the [authentication-only flow](https://docs.adyen.com/online-payments/3d-secure/authentication-only/). If set to **true**, you will only perform the 3D Secure 2 authentication, and will not proceed to the payment authorization.\n\nDefault: **false**.\n\nNot supported when `mode` is **hosted**.",
             "x-deprecatedInVersion" : "69",
             "x-deprecatedMessage" : "Use `authenticationData.authenticationOnly` instead."
           },
@@ -7453,7 +7509,7 @@
           },
           "authenticationData" : {
             "$ref" : "#/components/schemas/AuthenticationData",
-            "description" : "Configuration data for 3DS payments.",
+            "description" : "Configuration data for 3DS payments.\n\nNot supported when `mode` is **hosted**.",
             "x-addedInVersion" : "69"
           },
           "billingAddress" : {
@@ -7474,7 +7530,7 @@
           },
           "channel" : {
             "type" : "string",
-            "description" : "The platform where a payment transaction takes place. This field is optional for filtering out payment methods that are only available on specific platforms. If this value is not set, then we will try to infer it from the `sdkVersion` or `token`.\n\nPossible values:\n* **iOS**\n* **Android**\n* **Web**",
+            "description" : "The platform where a payment transaction takes place. This field is optional for filtering out payment methods that are only available on specific platforms. If this value is not set, then we will try to infer it from the `sdkVersion` or `token`.\n\nPossible values:\n* **iOS**\n* **Android**\n* **Web**\n\nNot supported when `mode` is **hosted**.",
             "enum" : [ "iOS", "Android", "Web" ]
           },
           "company" : {
@@ -7514,7 +7570,7 @@
           "enhancedSchemeData" : {
             "$ref" : "#/components/schemas/EnhancedSchemeData",
             "description" : "[Enhanced scheme data](https://docs.adyen.com/payment-methods/cards/enhanced-scheme-data/) that may be required for processing the payment and/or interchange savings can apply.",
-            "x-addedInVersion" : "72"
+            "x-addedInVersion" : "70"
           },
           "expiresAt" : {
             "type" : "string",
@@ -7523,11 +7579,11 @@
           },
           "fundOrigin" : {
             "$ref" : "#/components/schemas/FundOrigin",
-            "description" : "The person or entity funding the money."
+            "description" : "The person or entity funding the money.\n\nNot supported when `mode` is **hosted**."
           },
           "fundRecipient" : {
             "$ref" : "#/components/schemas/FundRecipient",
-            "description" : "the person or entity receiving the money"
+            "description" : "the person or entity receiving the money\n\nNot supported when `mode` is **hosted**."
           },
           "id" : {
             "type" : "string",
@@ -7589,7 +7645,7 @@
           },
           "platformChargebackLogic" : {
             "$ref" : "#/components/schemas/PlatformChargebackLogic",
-            "description" : "Defines how to book chargebacks when using [Adyen for Platforms](https://docs.adyen.com/adyen-for-platforms-model).",
+            "description" : "Defines how to book chargebacks when using [Adyen for Platforms](https://docs.adyen.com/adyen-for-platforms-model).\n\nNot supported when `mode` is **hosted**.",
             "x-addedInVersion" : "70"
           },
           "recurringExpiry" : {
@@ -7607,11 +7663,11 @@
           },
           "redirectFromIssuerMethod" : {
             "type" : "string",
-            "description" : "Specifies the redirect method (GET or POST) when redirecting back from the issuer."
+            "description" : "Specifies the redirect method (GET or POST) when redirecting back from the issuer.\n\nNot supported when `mode` is **hosted**."
           },
           "redirectToIssuerMethod" : {
             "type" : "string",
-            "description" : "Specifies the redirect method (GET or POST) when redirecting to the issuer."
+            "description" : "Specifies the redirect method (GET or POST) when redirecting to the issuer.\n\nNot supported when `mode` is **hosted**."
           },
           "reference" : {
             "type" : "string",
@@ -7636,7 +7692,7 @@
           },
           "shopperIP" : {
             "type" : "string",
-            "description" : "The shopper's IP address. We recommend that you provide this data, as it is used in a number of risk checks (for instance, number of payment attempts or location-based checks).\n> Required for Visa and JCB transactions that require 3D Secure 2 authentication for all web and mobile integrations, if you did not include the `shopperEmail`. For native mobile integrations, the field is required to support cases where authentication is routed to the redirect flow. This field is also mandatory for some merchants depending on your business model. For more information, [contact Support](https://www.adyen.help/hc/en-us/requests/new)."
+            "description" : "The shopper's IP address. We recommend that you provide this data, as it is used in a number of risk checks (for instance, number of payment attempts or location-based checks).\n> Required for Visa and JCB transactions that require 3D Secure 2 authentication for all web and mobile integrations, if you did not include the `shopperEmail`. For native mobile integrations, the field is required to support cases where authentication is routed to the redirect flow. This field is also mandatory for some merchants depending on your business model. For more information, [contact Support](https://www.adyen.help/hc/en-us/requests/new).\n\nNot supported when `mode` is **hosted**."
           },
           "shopperInteraction" : {
             "type" : "string",
@@ -7704,6 +7760,19 @@
             "enum" : [ "askForConsent", "disabled", "enabled" ],
             "x-addedInVersion" : "70"
           },
+          "taxCalculation" : {
+            "description" : "The tax amounts for Brazil (CBS and IBS) included in `amount.value`. Set `taxCountryCode` to **BR**. Adyen splits the tax only when the shopper pays with Pix; other payment methods are processed without a tax split. The customer CNPJ must be in `socialSecurityNumber`, in the session or in the payment request. Sessions do not support `taxCalculationToken`.",
+            "discriminator" : {
+              "propertyName" : "taxCountryCode",
+              "mapping" : {
+                "BR" : "#/components/schemas/BrTaxCalculation"
+              }
+            },
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/BrTaxCalculation"
+            } ],
+            "x-addedInVersion" : "72"
+          },
           "telephoneNumber" : {
             "type" : "string",
             "description" : "The shopper's telephone number.\n The phone number must include a plus sign (+) and a country code (1-3 digits), followed by the number (4-15 digits). If the value you provide does not follow the guidelines, we do not submit it for authentication.\n> Required for Visa and JCB transactions that require 3D Secure 2 authentication, if you did not include the `shopperEmail`."
@@ -7725,7 +7794,7 @@
             "type" : "boolean",
             "default" : false,
             "deprecated" : true,
-            "description" : "Required to trigger the [authentication-only flow](https://docs.adyen.com/online-payments/3d-secure/authentication-only/). If set to **true**, you will only perform the 3D Secure 2 authentication, and will not proceed to the payment authorization.\n\nDefault: **false**.",
+            "description" : "Required to trigger the [authentication-only flow](https://docs.adyen.com/online-payments/3d-secure/authentication-only/). If set to **true**, you will only perform the 3D Secure 2 authentication, and will not proceed to the payment authorization.\n\nDefault: **false**.\n\nNot supported when `mode` is **hosted**.",
             "x-deprecatedInVersion" : "69",
             "x-deprecatedMessage" : "Use `authenticationData.authenticationOnly` instead."
           },
@@ -8761,6 +8830,17 @@
         },
         "required" : [ "fastlaneData", "type" ],
         "title" : "Fastlane"
+      },
+      "FiscalDocument" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "description" : "The identifier of the fiscal document, 1 to 50 letters and digits. For an NF-e, this is the access key."
+          }
+        },
+        "required" : [ "id" ]
       },
       "Folio" : {
         "type" : "object",
@@ -12882,8 +12962,19 @@
             "description" : "The [surcharge](https://docs.adyen.com/online-payments/surcharge/) amount to apply to the transaction, in [minor units](https://docs.adyen.com/development-resources/currency-codes). When you apply surcharge, include the surcharge in the `amount.value` field.\n\nReview our [Surcharge compliance guide](https://docs.adyen.com/development-resources/surcharge-compliance/) to learn about how to comply with regulatory requirements when applying surcharge."
           },
           "taxCalculation" : {
-            "$ref" : "#/components/schemas/TokenizedTaxCalculation",
-            "description" : "The tax calculated by Adyen for this payment. Contains the token returned by `/calculateTax`.",
+            "description" : "The tax data for this payment. The fields depend on `taxCountryCode`:\n* **IN**: the `taxCalculationToken` returned by `/calculateTax`.\n* **BR**: the CBS and IBS amounts included in `amount.value`, for Pix payments.\n`taxCountryCode` is required.",
+            "discriminator" : {
+              "propertyName" : "taxCountryCode",
+              "mapping" : {
+                "IN" : "#/components/schemas/TokenizedTaxCalculation",
+                "BR" : "#/components/schemas/BrTaxCalculation"
+              }
+            },
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/BrTaxCalculation"
+            }, {
+              "$ref" : "#/components/schemas/TokenizedTaxCalculation"
+            } ],
             "x-addedInVersion" : "72"
           },
           "telephoneNumber" : {
@@ -15168,6 +15259,22 @@
         },
         "required" : [ "value" ]
       },
+      "TaxAmountEntry" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "taxAmount" : {
+            "$ref" : "#/components/schemas/Amount",
+            "description" : "The tax amount in minor units, included in `amount.value`. `currency` must equal `amount.currency`, and `value` must be 0 or more."
+          },
+          "type" : {
+            "type" : "string",
+            "description" : "The type of tax. Each type can appear only once in `taxAmounts`.\n\nPossible values:\n* **brCbs**: Brazil, Contribuição sobre Bens e Serviços (CBS).\n* **brIbs**: Brazil, Imposto sobre Bens e Serviços (IBS).",
+            "enum" : [ "brCbs", "brIbs" ]
+          }
+        },
+        "required" : [ "taxAmount", "type" ]
+      },
       "TaxTotal" : {
         "type" : "object",
         "additionalProperties" : false,
@@ -16061,9 +16168,14 @@
             "type" : "string",
             "description" : "The `taxCalculationToken` returned by `/calculateTax`. Treat the token as opaque: do not parse or modify it.",
             "maxLength" : 5000
+          },
+          "taxCountryCode" : {
+            "type" : "string",
+            "description" : "The two-letter [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) country code whose tax rules apply.",
+            "enum" : [ "IN" ]
           }
         },
-        "required" : [ "taxCalculationToken" ]
+        "required" : [ "taxCalculationToken", "taxCountryCode" ]
       },
       "TravelAgency" : {
         "type" : "object",
@@ -16584,7 +16696,8 @@
         "type" : "object",
         "properties" : {
           "sessionData" : {
-            "type" : "string"
+            "type" : "string",
+            "description" : "The encoded payment session data after the update. Use this value for subsequent updates and pass it to [Drop-in](https://docs.adyen.com/online-payments/build-your-integration/sessions-flow?platform=Web&integration=Drop-in#update-the-session-amount) or [the Component](https://docs.adyen.com/online-payments/build-your-integration/sessions-flow?platform=Web&integration=Components#update-the-session-amount)."
           }
         }
       },

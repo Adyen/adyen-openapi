@@ -2961,6 +2961,26 @@
                 }
               }
             }
+          },
+          "422" : {
+            "description" : "Unprocessable Entity - a request validation error.",
+            "headers" : {
+              "Idempotency-Key" : {
+                "$ref" : "#/components/headers/Idempotency-Key"
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ServiceError"
+                },
+                "examples" : {
+                  "generic" : {
+                    "$ref" : "#/components/examples/generic-422"
+                  }
+                }
+              }
+            }
           }
         },
         "security" : [ {
@@ -6983,7 +7003,7 @@
           },
           "authenticationData" : {
             "$ref" : "#/components/schemas/AuthenticationData",
-            "description" : "Configuration data for 3DS payments.",
+            "description" : "Configuration data for 3DS payments.\n\nNot supported when `mode` is **hosted**.",
             "x-addedInVersion" : "69"
           },
           "billingAddress" : {
@@ -7004,7 +7024,7 @@
           },
           "channel" : {
             "type" : "string",
-            "description" : "The platform where a payment transaction takes place. This field is optional for filtering out payment methods that are only available on specific platforms. If this value is not set, then we will try to infer it from the `sdkVersion` or `token`.\n\nPossible values:\n* **iOS**\n* **Android**\n* **Web**",
+            "description" : "The platform where a payment transaction takes place. This field is optional for filtering out payment methods that are only available on specific platforms. If this value is not set, then we will try to infer it from the `sdkVersion` or `token`.\n\nPossible values:\n* **iOS**\n* **Android**\n* **Web**\n\nNot supported when `mode` is **hosted**.",
             "enum" : [ "iOS", "Android", "Web" ]
           },
           "company" : {
@@ -7040,6 +7060,11 @@
           "enableRecurring" : {
             "type" : "boolean",
             "description" : "When true and `shopperReference` is provided, the payment details will be stored for [recurring payments](https://docs.adyen.com/online-payments/tokenization/#recurring-payment-types) where the shopper is not present, such as subscription or automatic top-up payments."
+          },
+          "enhancedSchemeData" : {
+            "$ref" : "#/components/schemas/EnhancedSchemeData",
+            "description" : "[Enhanced scheme data](https://docs.adyen.com/payment-methods/cards/enhanced-scheme-data/) that may be required for processing the payment and/or interchange savings can apply.",
+            "x-addedInVersion" : "70"
           },
           "expiresAt" : {
             "type" : "string",
@@ -7094,7 +7119,7 @@
           "mode" : {
             "type" : "string",
             "default" : "embedded",
-            "description" : "Indicates the type of front end integration. Possible values:\n* **embedded** (default): Drop-in or Components integration\n* **hosted**: Hosted Checkout integration",
+            "description" : "Indicates the type of front end integration. Possible values:\n* **embedded** (default): Drop-in or Components integration\n* **hosted**: Hosted Checkout integration\n\nThe following fields are not supported when `mode` is **hosted**: `authenticationData`, `channel`, `redirectFromIssuerMethod`, `redirectToIssuerMethod`, `shopperIP`, `threeDSAuthenticationOnly`.",
             "enum" : [ "embedded", "hosted" ],
             "x-addedInVersion" : "69"
           },
@@ -7122,11 +7147,11 @@
           },
           "redirectFromIssuerMethod" : {
             "type" : "string",
-            "description" : "Specifies the redirect method (GET or POST) when redirecting back from the issuer."
+            "description" : "Specifies the redirect method (GET or POST) when redirecting back from the issuer.\n\nNot supported when `mode` is **hosted**."
           },
           "redirectToIssuerMethod" : {
             "type" : "string",
-            "description" : "Specifies the redirect method (GET or POST) when redirecting to the issuer."
+            "description" : "Specifies the redirect method (GET or POST) when redirecting to the issuer.\n\nNot supported when `mode` is **hosted**."
           },
           "reference" : {
             "type" : "string",
@@ -7152,7 +7177,7 @@
           },
           "shopperIP" : {
             "type" : "string",
-            "description" : "The shopper's IP address. We recommend that you provide this data, as it is used in a number of risk checks (for instance, number of payment attempts or location-based checks).\n> Required for Visa and JCB transactions that require 3D Secure 2 authentication for all web and mobile integrations, if you did not include the `shopperEmail`. For native mobile integrations, the field is required to support cases where authentication is routed to the redirect flow. This field is also mandatory for some merchants depending on your business model. For more information, [contact Support](https://www.adyen.help/hc/en-us/requests/new)."
+            "description" : "The shopper's IP address. We recommend that you provide this data, as it is used in a number of risk checks (for instance, number of payment attempts or location-based checks).\n> Required for Visa and JCB transactions that require 3D Secure 2 authentication for all web and mobile integrations, if you did not include the `shopperEmail`. For native mobile integrations, the field is required to support cases where authentication is routed to the redirect flow. This field is also mandatory for some merchants depending on your business model. For more information, [contact Support](https://www.adyen.help/hc/en-us/requests/new).\n\nNot supported when `mode` is **hosted**."
           },
           "shopperInteraction" : {
             "type" : "string",
@@ -7241,7 +7266,7 @@
             "type" : "boolean",
             "default" : false,
             "deprecated" : true,
-            "description" : "Required to trigger the [authentication-only flow](https://docs.adyen.com/online-payments/3d-secure/authentication-only/). If set to **true**, you will only perform the 3D Secure 2 authentication, and will not proceed to the payment authorization.\n\nDefault: **false**.",
+            "description" : "Required to trigger the [authentication-only flow](https://docs.adyen.com/online-payments/3d-secure/authentication-only/). If set to **true**, you will only perform the 3D Secure 2 authentication, and will not proceed to the payment authorization.\n\nDefault: **false**.\n\nNot supported when `mode` is **hosted**.",
             "x-deprecatedInVersion" : "69",
             "x-deprecatedMessage" : "Use `authenticationData.authenticationOnly` instead."
           },
@@ -7319,7 +7344,7 @@
           },
           "authenticationData" : {
             "$ref" : "#/components/schemas/AuthenticationData",
-            "description" : "Configuration data for 3DS payments.",
+            "description" : "Configuration data for 3DS payments.\n\nNot supported when `mode` is **hosted**.",
             "x-addedInVersion" : "69"
           },
           "billingAddress" : {
@@ -7340,7 +7365,7 @@
           },
           "channel" : {
             "type" : "string",
-            "description" : "The platform where a payment transaction takes place. This field is optional for filtering out payment methods that are only available on specific platforms. If this value is not set, then we will try to infer it from the `sdkVersion` or `token`.\n\nPossible values:\n* **iOS**\n* **Android**\n* **Web**",
+            "description" : "The platform where a payment transaction takes place. This field is optional for filtering out payment methods that are only available on specific platforms. If this value is not set, then we will try to infer it from the `sdkVersion` or `token`.\n\nPossible values:\n* **iOS**\n* **Android**\n* **Web**\n\nNot supported when `mode` is **hosted**.",
             "enum" : [ "iOS", "Android", "Web" ]
           },
           "company" : {
@@ -7376,6 +7401,11 @@
           "enableRecurring" : {
             "type" : "boolean",
             "description" : "When true and `shopperReference` is provided, the payment details will be stored for [recurring payments](https://docs.adyen.com/online-payments/tokenization/#recurring-payment-types) where the shopper is not present, such as subscription or automatic top-up payments."
+          },
+          "enhancedSchemeData" : {
+            "$ref" : "#/components/schemas/EnhancedSchemeData",
+            "description" : "[Enhanced scheme data](https://docs.adyen.com/payment-methods/cards/enhanced-scheme-data/) that may be required for processing the payment and/or interchange savings can apply.",
+            "x-addedInVersion" : "70"
           },
           "expiresAt" : {
             "type" : "string",
@@ -7463,11 +7493,11 @@
           },
           "redirectFromIssuerMethod" : {
             "type" : "string",
-            "description" : "Specifies the redirect method (GET or POST) when redirecting back from the issuer."
+            "description" : "Specifies the redirect method (GET or POST) when redirecting back from the issuer.\n\nNot supported when `mode` is **hosted**."
           },
           "redirectToIssuerMethod" : {
             "type" : "string",
-            "description" : "Specifies the redirect method (GET or POST) when redirecting to the issuer."
+            "description" : "Specifies the redirect method (GET or POST) when redirecting to the issuer.\n\nNot supported when `mode` is **hosted**."
           },
           "reference" : {
             "type" : "string",
@@ -7492,7 +7522,7 @@
           },
           "shopperIP" : {
             "type" : "string",
-            "description" : "The shopper's IP address. We recommend that you provide this data, as it is used in a number of risk checks (for instance, number of payment attempts or location-based checks).\n> Required for Visa and JCB transactions that require 3D Secure 2 authentication for all web and mobile integrations, if you did not include the `shopperEmail`. For native mobile integrations, the field is required to support cases where authentication is routed to the redirect flow. This field is also mandatory for some merchants depending on your business model. For more information, [contact Support](https://www.adyen.help/hc/en-us/requests/new)."
+            "description" : "The shopper's IP address. We recommend that you provide this data, as it is used in a number of risk checks (for instance, number of payment attempts or location-based checks).\n> Required for Visa and JCB transactions that require 3D Secure 2 authentication for all web and mobile integrations, if you did not include the `shopperEmail`. For native mobile integrations, the field is required to support cases where authentication is routed to the redirect flow. This field is also mandatory for some merchants depending on your business model. For more information, [contact Support](https://www.adyen.help/hc/en-us/requests/new).\n\nNot supported when `mode` is **hosted**."
           },
           "shopperInteraction" : {
             "type" : "string",
@@ -7581,7 +7611,7 @@
             "type" : "boolean",
             "default" : false,
             "deprecated" : true,
-            "description" : "Required to trigger the [authentication-only flow](https://docs.adyen.com/online-payments/3d-secure/authentication-only/). If set to **true**, you will only perform the 3D Secure 2 authentication, and will not proceed to the payment authorization.\n\nDefault: **false**.",
+            "description" : "Required to trigger the [authentication-only flow](https://docs.adyen.com/online-payments/3d-secure/authentication-only/). If set to **true**, you will only perform the 3D Secure 2 authentication, and will not proceed to the payment authorization.\n\nDefault: **false**.\n\nNot supported when `mode` is **hosted**.",
             "x-deprecatedInVersion" : "69",
             "x-deprecatedMessage" : "Use `authenticationData.authenticationOnly` instead."
           },
