@@ -1,0 +1,565 @@
+{
+  "openapi" : "3.1.0",
+  "info" : {
+    "title" : "Devices API",
+    "description" : "Manage terminal and mobile devices across your fleet.\n## Authentication\nEach request to the Devices API must be signed with an API key. [Generate your API key](https://docs.adyen.com/development-resources/api-credentials#generate-api-key) in your Customer Area and then set this key to the `X-API-Key` header value.\n\n## Versioning\n\nDevices API handles versioning as part of the endpoint URL. For example, to send a request to version 1 of the `/devices` endpoint, use:\n\n```text\nhttps://management-test.adyen.com/v1/devices\n```\n\n## Going live\n\nTo access the live endpoints, you need an API key from your live Customer Area. Use this API key to make requests to:\n\n```text\nhttps://management-live.adyen.com/v{version}\n```\n\n",
+    "termsOfService" : "https://www.adyen.com/legal/terms-and-conditions",
+    "contact" : {
+      "name" : "Adyen Developer Experience team",
+      "url" : "https://github.com/Adyen/adyen-openapi"
+    },
+    "version" : "1"
+  },
+  "servers" : [ {
+    "url" : "https://management-live.adyen.com/v1",
+    "description" : "Live Environment"
+  }, {
+    "url" : "https://management-test.adyen.com/v1",
+    "description" : "Test Environment"
+  } ],
+  "tags" : [ {
+    "name" : "Device management"
+  } ],
+  "paths" : {
+    "/devices" : {
+      "get" : {
+        "tags" : [ "Device management" ],
+        "summary" : "Get a list of devices",
+        "description" : "Returns a paginated list of the payment terminals and mobile devices associated with your company. The list includes Adyen payment terminals and mobile devices used in an Adyen Mobile (SoftPOS) solution. For example, Tap to Pay on iPhone or Tap to Pay on Android.\n\nUse the query parameters to filter the list by merchant account, store, or device type. The response is paginated: to retrieve the next page of results, follow the `href` of the `next` link in the `_links` object of the response.\n\nTo make this request, your API credential must have the following [role](https://docs.adyen.com/development-resources/api-credentials#manage-api-permissions):\n- Management API - Terminals read",
+        "operationId" : "get-devices",
+        "parameters" : [ {
+          "name" : "merchantIds",
+          "in" : "query",
+          "description" : "Returns only the devices that belong to the specified merchant accounts. Provide one or more merchant account IDs as a comma-separated list.",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "storeIds",
+          "in" : "query",
+          "description" : "Returns only the devices that are assigned to the specified stores. Provide one or more store IDs as a comma-separated list.",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "type",
+          "in" : "query",
+          "description" : "Returns only the devices of the specified type:\n- **terminal**: a physical Adyen payment terminal.\n- **softpos**: a mobile device used in an Adyen Mobile (SoftPOS) solution.\n\nIf you omit this parameter, the response includes both types.",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "terminal", "softpos" ]
+          }
+        }, {
+          "name" : "cursor",
+          "in" : "query",
+          "description" : "A pointer to the page of results to return. To get the next page, use the value from the `href` of the `next` link in the `_links` object of the previous response. If you omit this parameter, the response contains the first page.",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "pageSize",
+          "in" : "query",
+          "description" : "The number of devices to return per page. If not specified, the response contains up to 20 devices per page.",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ListDevicesResponse"
+                },
+                "examples" : {
+                  "list-devices-200" : {
+                    "summary" : "Payment terminals and mobile devices (SoftPOS)",
+                    "description" : "list-devices-200",
+                    "value" : {
+                      "devices" : [ {
+                        "type" : "terminal",
+                        "id" : "NYC1-1649370025",
+                        "model" : "NYC1",
+                        "assignment" : {
+                          "companyId" : "ADYEN_COMPANY_ACCOUNT",
+                          "merchantId" : "ADYEN_MERCHANT_ACCOUNT",
+                          "storeId" : "ST00000000000000000000000",
+                          "status" : "deployed"
+                        },
+                        "serialNumber" : "1649370025",
+                        "firmwareVersion" : "3.1.23.51"
+                      }, {
+                        "type" : "terminal",
+                        "id" : "AMS1-000158774920233",
+                        "model" : "AMS1",
+                        "assignment" : {
+                          "companyId" : "ADYEN_COMPANY_ACCOUNT",
+                          "merchantId" : "ADYEN_MERCHANT_ACCOUNT",
+                          "storeId" : "ST00000000000000000000000",
+                          "status" : "deployed"
+                        },
+                        "serialNumber" : "000158774920233",
+                        "firmwareVersion" : "3.1.23.51",
+                        "connectivity" : {
+                          "cellular" : {
+                            "iccid" : "00000000000000000000",
+                            "ipAddress" : "192.0.2.1",
+                            "macAddress" : "02:00:00:00:00:00"
+                          }
+                        }
+                      }, {
+                        "type" : "softpos",
+                        "id" : "7F2A1CDB-5E04-4B9A-A1E6-2C9D4F880B13.412",
+                        "model" : "iPhone16,1",
+                        "assignment" : {
+                          "companyId" : "ADYEN_COMPANY_ACCOUNT",
+                          "merchantId" : "ADYEN_MERCHANT_ACCOUNT",
+                          "storeId" : "ST00000000000000000000000"
+                        },
+                        "platform" : "apple",
+                        "osVersion" : "27.0",
+                        "osStatus" : "supported",
+                        "integration" : {
+                          "type" : "adyenPaymentsApp",
+                          "version" : "iOS 3.20.0",
+                          "status" : "installed",
+                          "expiresAt" : "2027-02-25T00:00:00Z"
+                        }
+                      }, {
+                        "type" : "softpos",
+                        "id" : "C4E90B77-21AD-4F3C-9E55-8B7612DA0E96.277",
+                        "model" : "iPad16,5",
+                        "assignment" : {
+                          "companyId" : "ADYEN_COMPANY_ACCOUNT",
+                          "merchantId" : "ADYEN_MERCHANT_ACCOUNT",
+                          "storeId" : "ST00000000000000000000000"
+                        },
+                        "platform" : "apple",
+                        "osVersion" : "18.5",
+                        "osStatus" : "supported",
+                        "integration" : {
+                          "version" : "iOS 3.12.0",
+                          "status" : "expired",
+                          "expiresAt" : "2026-04-25T00:00:00Z"
+                        }
+                      }, {
+                        "type" : "softpos",
+                        "id" : "E1B74206-8F3D-49CA-A2B5-0D6C8E415F72",
+                        "model" : "AC2003",
+                        "assignment" : {
+                          "companyId" : "ADYEN_COMPANY_ACCOUNT",
+                          "merchantId" : "ADYEN_MERCHANT_ACCOUNT",
+                          "storeId" : "ST00000000000000000000000"
+                        },
+                        "platform" : "android",
+                        "osVersion" : "12",
+                        "osStatus" : "minimum",
+                        "integration" : {
+                          "type" : "merchantApp",
+                          "version" : "Android 2.17.0",
+                          "status" : "expiring",
+                          "expiresAt" : "2026-11-22T00:00:00Z"
+                        }
+                      } ],
+                      "_links" : {
+                        "first" : {
+                          "href" : "https://management-test.adyen.com/v1/devices?storeIds=ST00000000000000000000000"
+                        },
+                        "self" : {
+                          "href" : "https://management-test.adyen.com/v1/devices?storeIds=ST00000000000000000000000"
+                        },
+                        "next" : {
+                          "href" : "https://management-test.adyen.com/v1/devices?storeIds=ST00000000000000000000000&cursor=EXAMPLE_CURSOR_TOKEN"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DefaultErrorResponseEntity"
+                },
+                "examples" : {
+                  "list-devices-400" : {
+                    "summary" : "Bad request — invalid query parameter",
+                    "description" : "list-devices-400",
+                    "value" : {
+                      "type" : "https://docs.adyen.com/errors/bad-request",
+                      "title" : "Bad request",
+                      "detail" : "Invalid pageSize: must be between 1 and 100",
+                      "requestId" : "00000000000000000000000000000000",
+                      "status" : 400,
+                      "errorCode" : "00_400"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Unauthorized",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DefaultErrorResponseEntity"
+                },
+                "examples" : {
+                  "list-devices-401" : {
+                    "summary" : "Unauthorized — missing or invalid credentials",
+                    "description" : "list-devices-401",
+                    "value" : {
+                      "type" : "https://docs.adyen.com/errors/unauthorized",
+                      "title" : "Unauthorized",
+                      "status" : 401,
+                      "errorCode" : "00_401"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DefaultErrorResponseEntity"
+                },
+                "examples" : {
+                  "list-devices-404" : {
+                    "summary" : "Not found — referenced resource does not exist",
+                    "description" : "list-devices-404",
+                    "value" : {
+                      "type" : "https://docs.adyen.com/errors/not-found",
+                      "title" : "Not Found",
+                      "detail" : "The requested resource could not be found",
+                      "requestId" : "00000000000000000000000000000000",
+                      "status" : 404,
+                      "errorCode" : "00_404"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Internal Server Error",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DefaultErrorResponseEntity"
+                },
+                "examples" : {
+                  "list-devices-500" : {
+                    "summary" : "Internal server error",
+                    "description" : "list-devices-500",
+                    "value" : {
+                      "type" : "https://docs.adyen.com/errors/internal-server-error",
+                      "title" : "Internal Server Error",
+                      "status" : 500,
+                      "errorCode" : "00_500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "BasicAuth" : [ ]
+        }, {
+          "ApiKeyAuth" : [ ]
+        } ],
+        "x-methodName" : "listDevices",
+        "x-sortIndex" : 0
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "DefaultErrorResponseEntity" : {
+        "type" : "object",
+        "description" : "Standardized error response following RFC-7807 format",
+        "externalDocs" : {
+          "url" : "https://www.rfc-editor.org/rfc/rfc7807"
+        },
+        "properties" : {
+          "detail" : {
+            "type" : "string",
+            "description" : "A human-readable explanation specific to this occurrence of the problem."
+          },
+          "errorCode" : {
+            "type" : "string",
+            "description" : "Unique business error code."
+          },
+          "instance" : {
+            "type" : "string",
+            "description" : "A URI that identifies the specific occurrence of the problem if applicable."
+          },
+          "invalidFields" : {
+            "type" : "array",
+            "description" : "Array of fields with validation errors when applicable.",
+            "items" : {
+              "$ref" : "#/components/schemas/InvalidField"
+            }
+          },
+          "requestId" : {
+            "type" : "string",
+            "description" : "The unique reference for the request."
+          },
+          "status" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "The HTTP status code."
+          },
+          "title" : {
+            "type" : "string",
+            "description" : "A short, human-readable summary of the problem type."
+          },
+          "type" : {
+            "type" : "string",
+            "description" : "A URI that identifies the validation error type. It points to human-readable documentation for the problem type."
+          }
+        }
+      },
+      "DeviceAssignment" : {
+        "type" : "object",
+        "properties" : {
+          "companyId" : {
+            "type" : "string",
+            "description" : "The company account that the device belongs to."
+          },
+          "merchantId" : {
+            "type" : "string",
+            "description" : "The merchant account that the device belongs to."
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "The assignment status of the terminal. Only present for **terminal** devices. Possible values:\n\n- **inventory**: the terminal is in inventory and cannot process transactions.\n- **deployed**: the terminal is deployed and reassigned.\n- **boarded**: the terminal is boarded to a store, or a merchant account representing a store, and can process transactions.\n- **reassignmentInProgress**: the terminal was boarded and is now scheduled to remove the configuration. Wait for the terminal to synchronize with the Adyen platform."
+          },
+          "storeId" : {
+            "type" : "string",
+            "description" : "The unique identifier of the store that the device is assigned to."
+          }
+        }
+      },
+      "DeviceConnectivity" : {
+        "type" : "object",
+        "properties" : {
+          "cellular" : {
+            "$ref" : "#/components/schemas/DeviceConnectivityEntry",
+            "description" : "Information about the cellular connection of the terminal."
+          }
+        }
+      },
+      "DeviceConnectivityEntry" : {
+        "type" : "object",
+        "properties" : {
+          "iccid" : {
+            "type" : "string",
+            "description" : "The ICCID of the SIM card."
+          },
+          "ipAddress" : {
+            "type" : "string",
+            "description" : "The IP address of the terminal on the cellular network."
+          },
+          "macAddress" : {
+            "type" : "string",
+            "description" : "The MAC address of the terminal on the cellular network."
+          }
+        }
+      },
+      "DeviceIntegration" : {
+        "type" : "object",
+        "properties" : {
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "The expiry date and time of the Adyen Mobile SDK, in ISO 8601 (RFC 3339) format."
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "The status of the Adyen Mobile SDK. Possible values: **installed**, **expiring**, **expired**, **unknown**."
+          },
+          "type" : {
+            "$ref" : "#/components/schemas/DeviceIntegrationType",
+            "description" : "The SDK integration type. Possible values:\n\n- **merchantApp**: the Adyen Mobile SDK is integrated in your own app.\n- **adyenPaymentsApp**: the device uses the Adyen Payments app."
+          },
+          "version" : {
+            "type" : "string",
+            "description" : "The version of the Adyen Mobile SDK."
+          }
+        }
+      },
+      "DeviceIntegrationType" : {
+        "type" : "string",
+        "enum" : [ "merchantApp", "adyenPaymentsApp" ],
+        "x-enum" : [ {
+          "description" : "The device uses the Adyen Payments app.",
+          "value" : "adyenPaymentsApp"
+        }, {
+          "description" : "The Adyen Mobile SDK is integrated in your own app.",
+          "value" : "merchantApp"
+        } ]
+      },
+      "DeviceResponse" : {
+        "type" : "object",
+        "properties" : {
+          "applicationFirmwareVersion" : {
+            "type" : "string",
+            "description" : "Application firmware version. Only present for NYC1 card readers."
+          },
+          "assignment" : {
+            "$ref" : "#/components/schemas/DeviceAssignment",
+            "description" : "Information about the company account, merchant account, and store that the device is assigned to."
+          },
+          "bluetoothFirmwareVersion" : {
+            "type" : "string",
+            "description" : "Bluetooth firmware version. Only present for NYC1 card readers."
+          },
+          "connectivity" : {
+            "$ref" : "#/components/schemas/DeviceConnectivity",
+            "description" : "Information about the network connection of the terminal. Only present for **terminal** devices."
+          },
+          "firmwareVersion" : {
+            "type" : "string",
+            "description" : "The Adyen software version that the terminal uses. Only present for **terminal** devices."
+          },
+          "id" : {
+            "type" : "string",
+            "description" : "The unique identifier of the device."
+          },
+          "integration" : {
+            "$ref" : "#/components/schemas/DeviceIntegration",
+            "description" : "The Adyen Mobile SDK integration details. Only present for **softpos** devices."
+          },
+          "model" : {
+            "type" : "string",
+            "description" : "The model name of the device."
+          },
+          "osStatus" : {
+            "type" : "string",
+            "description" : "Information about support for the operating system that the device uses. Only present for **softpos** devices. Possible values:\n\n- **supported**: the operating system version is later than the minimum supported version.\n- **minimum**: the operating system version is the minimum supported version.\n- **unsupported**: the operating system version is earlier than the minimum supported version."
+          },
+          "osVersion" : {
+            "type" : "string",
+            "description" : "The version of the operating system. Only present for **softpos** devices."
+          },
+          "platform" : {
+            "type" : "string",
+            "description" : "The operating system platform of the device, such as **android** or **apple**. Only present for **softpos** devices."
+          },
+          "serialNumber" : {
+            "type" : "string",
+            "description" : "The serial number. Only present for **terminal** devices."
+          },
+          "type" : {
+            "type" : "string",
+            "description" : "Indicates the type of device:\n\n- **terminal**: a payment terminal.\n- **softpos**: a mobile device used in an Adyen Mobile (SoftPOS) solution."
+          }
+        },
+        "required" : [ "id", "type" ]
+      },
+      "InvalidField" : {
+        "type" : "object",
+        "properties" : {
+          "message" : {
+            "type" : "string",
+            "description" : "Description of the validation error."
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "The field that has an invalid value."
+          },
+          "value" : {
+            "type" : "string",
+            "description" : "The invalid value."
+          }
+        },
+        "required" : [ "message", "name", "value" ]
+      },
+      "ListDevicesLinks" : {
+        "type" : "object",
+        "properties" : {
+          "first" : {
+            "$ref" : "#/components/schemas/ListDevicesLinksElement",
+            "description" : "The link to the first page of results."
+          },
+          "next" : {
+            "$ref" : "#/components/schemas/ListDevicesLinksElement",
+            "description" : "The link to the next page of results. Only present if there is a next page."
+          },
+          "self" : {
+            "$ref" : "#/components/schemas/ListDevicesLinksElement",
+            "description" : "The link to the current page of results."
+          }
+        },
+        "required" : [ "first", "self" ]
+      },
+      "ListDevicesLinksElement" : {
+        "type" : "object",
+        "properties" : {
+          "href" : {
+            "type" : "string",
+            "description" : "The URL of the page."
+          }
+        },
+        "required" : [ "href" ]
+      },
+      "ListDevicesResponse" : {
+        "type" : "object",
+        "properties" : {
+          "_links" : {
+            "$ref" : "#/components/schemas/ListDevicesLinks",
+            "description" : "Links to the first, current, and next page of results."
+          },
+          "devices" : {
+            "type" : "array",
+            "description" : "The devices on this page of results.",
+            "items" : {
+              "$ref" : "#/components/schemas/DeviceResponse"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes" : {
+      "ApiKeyAuth" : {
+        "type" : "apiKey",
+        "name" : "X-API-Key",
+        "in" : "header"
+      },
+      "BasicAuth" : {
+        "type" : "http",
+        "scheme" : "basic"
+      }
+    }
+  },
+  "jsonSchemaDialect" : "https://spec.openapis.org/oas/3.1/dialect/base"
+}
