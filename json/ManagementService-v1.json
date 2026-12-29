@@ -15222,15 +15222,12 @@
         }, {
           "name" : "goal",
           "in" : "query",
-          "description" : "One or more United Nations Sustainable Development Goals to return nonprofit organizations for. Format: `unsdg_<number>`, for example, `&goal=unsdg_6&goal=unsdg_2`.",
+          "description" : "One or more United Nations Sustainable Development Goals to return nonprofit organizations for. Format: `unsdg_<number>`, for example, `?goal=unsdg_6,unsdg_2`.",
           "required" : false,
           "style" : "form",
-          "explode" : true,
+          "explode" : false,
           "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
+            "type" : "string"
           }
         } ],
         "requestBody" : {
@@ -21026,7 +21023,7 @@
           },
           "filterMerchantAccountType" : {
             "type" : "string",
-            "description" : "Shows how merchant accounts are filtered when configuring the webhook. \n\nPossible values:\n*  **allAccounts** : Includes all merchant accounts, and does not require specifying `filterMerchantAccounts`.\n*  **includeAccounts** : The webhook is configured for the merchant accounts listed in `filterMerchantAccounts`.\n*  **excludeAccounts** : The webhook is not configured for the merchant accounts listed in `filterMerchantAccounts`.\n\n",
+            "description" : "Shows how merchant accounts are filtered when configuring the webhook. \n\nPossible values:\n*  **allAccounts**: Includes all merchant accounts, and does not require specifying `filterMerchantAccounts`.\n*  **includeAccounts**: The webhook is configured for the merchant accounts listed in `filterMerchantAccounts`.\n*  **excludeAccounts**: The webhook is not configured for the merchant accounts listed in `filterMerchantAccounts`.\n\n",
             "enum" : [ "allAccounts", "excludeAccounts", "includeAccounts" ]
           },
           "filterMerchantAccounts" : {
@@ -22097,8 +22094,8 @@
           },
           "region" : {
             "type" : "string",
-            "description" : "The region of operation. For example, **NA**, **EU**, **CH**, **AU**.",
-            "enum" : [ "NA", "EU", "CH", "AU" ],
+            "description" : "The region of operation.\n\nPossible values:\n*  **NA**: North America.\n*  **EU**: Europe.\n*  **CH**: Switzerland.\n*  **AU**: Australia.\n*  **US**: United States.\n*  **CA**: Canada.\n\n",
+            "enum" : [ "NA", "EU", "CH", "AU", "US", "CA" ],
             "maxLength" : 2,
             "minLength" : 2
           },
@@ -22123,8 +22120,8 @@
           },
           "region" : {
             "type" : "string",
-            "description" : "The region of operation.",
-            "enum" : [ "AU", "CH", "EU", "NA" ]
+            "description" : "The region of operation.\n\nPossible values:\n*  **NA**: North America.\n*  **EU**: Europe.\n*  **CH**: Switzerland.\n*  **AU**: Australia.\n*  **US**: United States.\n*  **CA**: Canada.\n\n",
+            "enum" : [ "AU", "CA", "CH", "EU", "NA", "US" ]
           },
           "supportEmail" : {
             "type" : "string",
@@ -22543,6 +22540,18 @@
           "transactionDescription" : {
             "$ref" : "#/components/schemas/TransactionDescriptionResponseInfo",
             "description" : "Information regarding the transaction description."
+          }
+        }
+      },
+      "ManualKeyEntry" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "maxAmount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "The maximum transaction amount that the terminal accepts for [Manual Key Entry (MKE)](https://docs.adyen.com/point-of-sale/enter-payment-manually), specified in [minor units](https://docs.adyen.com/development-resources/currency-codes) of the processing currency. Minimum value: 1, maximum value: 999999999. Example: **10000** for EUR 100.00.",
+            "nullable" : true
           }
         }
       },
@@ -23220,11 +23229,26 @@
               "type" : "string"
             }
           },
+          "manualKeyEntry" : {
+            "$ref" : "#/components/schemas/ManualKeyEntry",
+            "description" : "Settings for Manual Key Entry (MKE).",
+            "nullable" : true
+          },
+          "preAuthorization" : {
+            "$ref" : "#/components/schemas/PreAuthorization",
+            "description" : "Settings for smart pre-authorization.",
+            "nullable" : true
+          },
           "preferredAlternativePaymentMethod" : {
             "type" : "string",
             "description" : "The alternative payment method (such as a QR code wallet) to show as a button on the terminal's payment screen. This lets customers choose that payment method directly, while they can still select a different one from a list. Specify the [payment method variant](https://docs.adyen.com/development-resources/paymentmethodvariant#management-api) as the value. For example, for TWINT specify **twint_pos**. If no value is set, the payment screen shows a button that lets customers view a list from which they can choose an alternative payment method.",
             "maxLength" : 50,
             "minLength" : 1
+          },
+          "transactionLimits" : {
+            "$ref" : "#/components/schemas/TransactionLimits",
+            "description" : "Settings for transaction amount limits.",
+            "nullable" : true
           }
         }
       },
@@ -23903,6 +23927,26 @@
           "allowRecurring" : {
             "type" : "boolean",
             "description" : "Indicates whether the Pix payment method is set up as Pix Recurring (Pix Automático) instead of standard Pix."
+          }
+        }
+      },
+      "PreAuthorization" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "enabled" : {
+            "type" : "boolean",
+            "description" : "Indicates whether smart pre-authorization is enabled. When enabled, the terminal checks whether the shopper's card brand supports authorization adjustment before continuing with a pre-authorization request. See [Smart pre-authorization](https://docs.adyen.com/point-of-sale/pre-authorisation/#smart-pre-auth).",
+            "nullable" : true
+          },
+          "excludedFundingSources" : {
+            "type" : "array",
+            "description" : "The card types that you do not want to accept for a pre-authorization, because of their funding source. For example, `[\"debit\", \"prepaid\"]`.\n\nPossible values:\n* **debit**: excludes debit cards from pre-authorization.\n* **prepaid**: excludes prepaid cards from pre-authorization.\n\nSend **null** or an empty array (`[]`) to reset this setting and restore any value inherited from a higher configuration level.",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "debit", "prepaid" ]
+            },
+            "nullable" : true
           }
         }
       },
@@ -24732,7 +24776,7 @@
           },
           "merchantReference" : {
             "type" : "string",
-            "description" : "The merchant reference to be sent with every transaction when the terminal is in standalone mode. Used for reconciliation.\n\nThis property also accepts one or more variables as input, together with plain text. When this property reaches the terminal, the terminal replaces the variables with the values that apply to it. For the list of allowed variables, see [Configure the merchant reference](https://docs.adyen.com/point-of-sale/standalone/standalone-build/set-up-standalone#configure-merchant-reference).\n"
+            "description" : "The merchant reference to be sent with every transaction that is initiated from a standalone payment terminal. Used for reconciliation.\n\nThis parameter accepts one or more variables as input, together with plain text. The terminal replaces the variables with the values that apply at the time of the transaction. For the list of allowed variables, see [Configure the merchant reference](https://docs.adyen.com/point-of-sale/standalone/standalone-build/set-up-standalone#configure-merchant-reference).\n\nIf you do not set a custom reference, the terminal uses the current timestamp as the merchant reference."
           },
           "showMerchantReference" : {
             "type" : "boolean",
@@ -25725,6 +25769,24 @@
             "default" : "dynamic",
             "description" : "The type of transaction description you want to use:\n- **fixed**: The transaction description set in this request is used for all payments with this payment method.\n- **append**: The transaction description set in this request is used as a base for all payments with this payment method. The [transaction description set in the request to process the payment](https://docs.adyen.com/api-explorer/Checkout/70/post/sessions#request-shopperStatement) is appended to this base description. Note that if the combined length exceeds 22 characters, banks may truncate the string.\n- **dynamic**: Only the [transaction description set in the request to process the payment](https://docs.adyen.com/api-explorer/Checkout/70/post/sessions#request-shopperStatement) is used for payments with this payment method.",
             "enum" : [ "append", "dynamic", "fixed" ]
+          }
+        }
+      },
+      "TransactionLimits" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "maxAmount" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "The maximum amount that the terminal accepts for a transaction, specified in [minor units](https://docs.adyen.com/development-resources/currency-codes) of the processing currency. Must be greater than `minAmount`. Minimum value: 0, maximum value: 999999999. Example: **100000** for EUR 1000.00.",
+            "nullable" : true
+          },
+          "minAmount" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "The minimum amount that the terminal accepts for a transaction, specified in [minor units](https://docs.adyen.com/development-resources/currency-codes) of the processing currency. Must be less than `maxAmount`. Minimum value: 0, maximum value: 999999999. Example: **100** for EUR 1.00.",
+            "nullable" : true
           }
         }
       },
